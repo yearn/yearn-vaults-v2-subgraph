@@ -35,10 +35,6 @@ const createNewVaultFromAddress = (
   let id = vaultAddress.toHexString();
   let vaultEntity = new Vault(id);
   let vaultContract = VaultContract.bind(vaultAddress);
-  log.info(
-    'ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZz {}',
-    [vaultContract.token().toString()]
-  );
   let token = getOrCreateToken(vaultContract.token());
   let shareToken = getOrCreateToken(vaultAddress);
 

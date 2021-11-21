@@ -10,12 +10,12 @@ let vault_address = '0xbbbbbbbbbb861a967d9d0ffe2ae4012c2e053804';
 let want_token_address = '0x6b175474e89094c44da98b954eedeac495271d0f';
 let strategy_address = '0xec2db4a1ad431cc3b102059fa91ba643620f0826';
 
-test('Can create registry via mocked NewRelease event', () => {
+test('Can create registry via NewRelease event', () => {
   let registry = createRegistryV1Entity(registry_address);
   assert.assertNotNull(registry);
 });
 
-test('Can create a Vault via mocked NewVault event & attach to registry', () => {
+test('Can create a Vault via NewVault event', () => {
   log.info('[TEST] Creating Vault with address {}', [vault_address]);
   let vault = createVaultEntityViaNewVaultEvent(
     vault_address,
@@ -26,7 +26,7 @@ test('Can create a Vault via mocked NewVault event & attach to registry', () => 
   assert.fieldEquals('Vault', vault_address, 'registry', registry_address);
 });
 
-test('Can add a strategy to a vault', () => {
+test('Can add a strategy to a vault using handleAddStrategyV2', () => {
   log.info('[TEST] Creating strategy with address {}', [strategy_address]);
   let strategy = createStrategyEntityViaAddStrategyV2(
     strategy_address,

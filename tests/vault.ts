@@ -1,5 +1,8 @@
 import { assert, createMockedFunction } from 'matchstick-as/assembly/index';
-import { Vault as VaultSchema } from '../generated/schema';
+import {
+  Vault as VaultSchema,
+  Deposit as DepositSchema,
+} from '../generated/schema';
 import { NewVault } from '../generated/Registry/Registry';
 import { handleNewVaultInner } from '../src/mappings/registryMappings';
 import { BigInt, ethereum, log, Address } from '@graphprotocol/graph-ts';

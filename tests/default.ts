@@ -2,11 +2,11 @@ import { BigInt, ethereum, Address, Bytes } from '@graphprotocol/graph-ts';
 
 export namespace defaults {
   export const address = Address.fromString(
-    '0xA16081F360e3847006dB660bae1c6d1b2e17eC2A'
+    '0xa16081f360e3847006db660bae1c6d1b2e17ec2a'
   );
-  export const addressString = '0xA16081F360e3847006dB660bae1c6d1b2e17eC2A';
+  export const addressString = '0xa16081f360e3847006db660bae1c6d1b2e17ec2a';
   export const addressBytes = Address.fromString(
-    '0xA16081F360e3847006dB660bae1c6d1b2e17eC2A'
+    '0xa16081f360e3847006db660bae1c6d1b2e17ec2a'
   ) as Bytes;
   export const bigInt = BigInt.fromI32(1);
   export const string = 'this is a default string';

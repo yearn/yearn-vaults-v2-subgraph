@@ -3,13 +3,48 @@ import {
   Vault as VaultSchema,
   Deposit as DepositSchema,
 } from '../generated/schema';
+import {
+  Deposit1Call,
+  Deposit2Call,
+  Vault as VaultContract,
+} from '../generated/Registry/Vault';
+import { ERC20 as TokenContract } from '../generated/Registry/ERC20';
 import { NewVault } from '../generated/Registry/Registry';
 import { handleNewVaultInner } from '../src/mappings/registryMappings';
 import { BigInt, ethereum, log, Address } from '@graphprotocol/graph-ts';
-import { newMockEvent } from 'matchstick-as';
-import { mockERC20Contract } from './token';
+import { newMockEvent, newMockCall } from 'matchstick-as';
+import { mockERC20Contract, mockERC20TokenBalance } from './token';
 import { defaults } from './default';
+import { DEFAULT_DECIMALS } from '../src/utils/constants';
+import { bigIntExponential } from './util';
 
+/* This function updates the vault's totalAssets mock based off 
+the mocked vault's token balance and total debt. Essentially we have to re-implement
+the smart contract logic that implements these views. If the underlying values change,
+this function needs to be called again to update the views.*/
+export function updateMockVaultContractAssets(addressString: string): void {
+  let vaultAddress = Address.fromString(addressString);
+  let mockedContract = VaultContract.bind(vaultAddress);
+  let wantTokenAddress = mockedContract.token();
+  let mockedTokenContract = TokenContract.bind(wantTokenAddress);
+
+  // https://github.com/yearn/yearn-vaults/blob/main/contracts/Vault.vy#L786-L790
+  let totalDebt = mockedContract.totalDebt();
+  let tokenBalance = mockedTokenContract.balanceOf(vaultAddress);
+  let newAssets = totalDebt.plus(tokenBalance);
+
+  log.info('[TEST] Vault {} total assets updated to {}', [
+    addressString,
+    newAssets.toString(),
+  ]);
+  createMockedFunction(
+    vaultAddress,
+    'totalAssets',
+    'totalAssets():(uint256)'
+  ).returns([ethereum.Value.fromUnsignedBigInt(newAssets)]);
+}
+
+/* Creates a mock Vault contract. The ERC-20 token specified by wantTokenAddress must be mocked before this function is called. */
 export function mockVaultContract(
   addressString: string,
   wantTokenAddress: string,
@@ -17,10 +52,15 @@ export function mockVaultContract(
   managementFee: i32 = defaults.i32,
   treasuryVault: string = defaults.addressString,
   activation: i32 = defaults.i32,
-  apiVersion: string = defaults.string
+  apiVersion: string = defaults.string,
+  doMockPricePerShare: bool = true
 ): void {
   log.info('[TEST] Mocking contract calls for Vault {}', [addressString]);
   let vaultAddress = Address.fromString(addressString);
+  let tokenAddress = Address.fromString(wantTokenAddress);
+
+  let mockedTokenContract = TokenContract.bind(tokenAddress);
+  let tokenDecimals: i32 = mockedTokenContract.decimals();
 
   createMockedFunction(
     vaultAddress,
@@ -53,6 +93,41 @@ export function mockVaultContract(
     'apiVersion',
     'apiVersion():(string)'
   ).returns([ethereum.Value.fromString(apiVersion)]);
+
+  createMockedFunction(
+    vaultAddress,
+    'totalAssets',
+    'totalAssets():(uint256)'
+  ).returns([ethereum.Value.fromI32(0)]);
+
+  createMockedFunction(
+    vaultAddress,
+    'totalDebt',
+    'totalDebt():(uint256)'
+  ).returns([ethereum.Value.fromI32(0)]);
+
+  createMockedFunction(
+    vaultAddress,
+    'totalSupply',
+    'totalSupply():(uint256)'
+  ).returns([ethereum.Value.fromI32(0)]);
+
+  createMockedFunction(
+    vaultAddress,
+    'decimals',
+    'decimals():(uint256)'
+  ).returns([ethereum.Value.fromI32(tokenDecimals)]);
+
+  // mock this contract's token balance
+  mockERC20TokenBalance(wantTokenAddress, addressString, 0);
+
+  if (doMockPricePerShare) {
+    createMockedFunction(
+      vaultAddress,
+      'pricePerShare',
+      'pricePerShare():(uint256)'
+    ).returns([ethereum.Value.fromI32(10 ** tokenDecimals)]);
+  }
 }
 
 export function createVaultEntityViaNewVaultEvent(
@@ -70,7 +145,7 @@ export function createVaultEntityViaNewVaultEvent(
     api_version
   );
 
-  mockERC20Contract(tokenAddress, 'DAI', 'DAI');
+  mockERC20Contract(tokenAddress, 'DAI', 'DAI', 10);
   mockERC20Contract(vaultAddress, 'yDAI', 'yDAI');
 
   mockVaultContract(vaultAddress, tokenAddress);
@@ -130,4 +205,30 @@ export function createMockNewVaultEvent(
   newVaultEvent.parameters.push(api_versionParam);
 
   return newVaultEvent;
+}
+
+export function createMockDeposit1Call(
+  vaultAddress: string,
+  recipientUserAccountAddress: string,
+  sharesMinted: i32
+): Deposit1Call {
+  let mockCall = newMockCall();
+
+  let newDepositCall = new Deposit1Call(
+    Address.fromString(vaultAddress),
+    Address.fromString(recipientUserAccountAddress),
+    mockCall.block,
+    mockCall.transaction,
+    mockCall.inputValues,
+    mockCall.outputValues
+  );
+
+  newDepositCall.outputValues = new Array();
+  let sharesMintedParam = new ethereum.EventParam(
+    'value0',
+    ethereum.Value.fromI32(sharesMinted)
+  );
+
+  newDepositCall.outputValues.push(sharesMintedParam);
+  return newDepositCall;
 }

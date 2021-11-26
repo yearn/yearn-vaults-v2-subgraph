@@ -177,7 +177,15 @@ export function deposit(
   sharesMinted: BigInt,
   timestamp: BigInt
 ): void {
-  log.debug('[Vault] Deposit', []);
+  log.debug(
+    '[Vault] Deposit vault: {} receiver: {} depositAmount: {} sharesMinted: {}',
+    [
+      vaultAddress.toHexString(),
+      receiver.toHexString(),
+      depositedAmount.toString(),
+      sharesMinted.toString(),
+    ]
+  );
   let vaultContract = VaultContract.bind(vaultAddress);
   let account = accountLibrary.getOrCreate(receiver);
   let pricePerShare = vaultContract.pricePerShare();

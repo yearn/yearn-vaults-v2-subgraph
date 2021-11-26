@@ -38,7 +38,7 @@ function createVaultUpdate(
   balancePosition: BigInt,
   rewards: Address | null = null
 ): VaultUpdate {
-  log.debug('[VaultUpdate] Creating vault update with id {}', [vault.id]);
+  log.debug('[VaultUpdate] Creating vault update with id {}', [id]);
   let vaultUpdate = new VaultUpdate(id);
   vaultUpdate.timestamp = transaction.timestamp;
   vaultUpdate.blockNumber = transaction.blockNumber;

@@ -28,4 +28,14 @@ export namespace defaults {
     bigInt
   );
   export const eventDataLogType = 'default_log_type';
+  export const transaction = new ethereum.Transaction(
+    addressBytes,
+    bigInt,
+    address,
+    address,
+    bigInt,
+    bigInt,
+    bigInt,
+    addressBytes
+  );
 }

@@ -6,12 +6,13 @@ import { BigInt, ethereum, log, Address } from '@graphprotocol/graph-ts';
 import { defaults } from './default';
 
 export function mockStrategyContract(
-  addressString: string,
+  strategyAddress: Address,
   name: string = 'UnnamedStrategy'
 ): void {
-  log.info('[TEST] Mocking contract calls for strategy {}', [addressString]);
+  log.info('[TEST] Mocking contract calls for strategy {}', [
+    strategyAddress.toHexString(),
+  ]);
 
-  let strategyAddress = Address.fromString(addressString);
   createMockedFunction(strategyAddress, 'name', 'name():(string)').returns([
     ethereum.Value.fromString(name),
   ]);
@@ -32,8 +33,8 @@ export function mockStrategyContract(
 }
 
 export function createStrategyEntityViaAddStrategyV2(
-  strategyAddress: string,
-  vaultAddress: string
+  strategyAddress: Address,
+  vaultAddress: Address
 ): StrategySchema {
   log.info('[TEST] Creating mocked AddStrategyv2', ['']);
   let debtRatio = 1;
@@ -54,14 +55,14 @@ export function createStrategyEntityViaAddStrategyV2(
   log.info('[TEST] Calling handleAddStrategyV2 with mocked call', []);
   handleAddStrategyV2(mockCall);
 
-  let strategy = StrategySchema.load(strategyAddress);
+  let strategy = StrategySchema.load(strategyAddress.toHexString());
   assert.assertNotNull(strategy);
   return strategy as StrategySchema;
 }
 
 export function createMockAddStrategyV2Call(
-  strategy: string,
-  vaultAddress: string,
+  strategy: Address,
+  vaultAddress: Address,
   debtRatio: i32,
   minDebtPerHarvest: i32,
   maxDebtPerHarvest: i32,
@@ -71,7 +72,7 @@ export function createMockAddStrategyV2Call(
     defaults.address,
     defaults.bigInt,
     defaults.address,
-    Address.fromString(vaultAddress),
+    vaultAddress,
     defaults.bigInt,
     defaults.bigInt,
     defaults.bigInt,
@@ -79,7 +80,7 @@ export function createMockAddStrategyV2Call(
   );
 
   let addStrategyV2Call = new AddStrategyV2Call(
-    Address.fromString(vaultAddress),
+    vaultAddress,
     defaults.address,
     defaults.block,
     mockTransaction,
@@ -91,7 +92,7 @@ export function createMockAddStrategyV2Call(
 
   let strategyParam = new ethereum.EventParam(
     'strategy',
-    ethereum.Value.fromAddress(Address.fromString(strategy))
+    ethereum.Value.fromAddress(strategy)
   );
   let debtRatioParam = new ethereum.EventParam(
     'debtRatio',

@@ -11,53 +11,118 @@ import {
 import { ERC20 as TokenContract } from '../generated/Registry/ERC20';
 import { NewVault } from '../generated/Registry/Registry';
 import { handleNewVaultInner } from '../src/mappings/registryMappings';
-import { BigInt, ethereum, log, Address } from '@graphprotocol/graph-ts';
+import {
+  BigInt,
+  ethereum,
+  log,
+  Address,
+  Bytes,
+  ByteArray,
+} from '@graphprotocol/graph-ts';
 import { newMockEvent, newMockCall } from 'matchstick-as';
 import { mockERC20Contract, mockERC20TokenBalance } from './token';
 import { defaults } from './default';
 import { DEFAULT_DECIMALS } from '../src/utils/constants';
 import { bigIntExponential } from './util';
 
-/* This function updates the vault's totalAssets mock based off 
-the mocked vault's token balance and total debt. Essentially we have to re-implement
-the smart contract logic that implements these views. If the underlying values change,
-this function needs to be called again to update the views.*/
-export function updateMockVaultContractAssets(addressString: string): void {
-  let vaultAddress = Address.fromString(addressString);
-  let mockedContract = VaultContract.bind(vaultAddress);
-  let wantTokenAddress = mockedContract.token();
-  let mockedTokenContract = TokenContract.bind(wantTokenAddress);
+/* 
+This function updates the contract mocks to reflect a deposit() transaction. 
+*/
+export function mockVaultDeposit(
+  vaultAddress: Address,
+  senderAddress: Address,
+  recipientAddress: Address,
+  amount: BigInt,
+  isFirstDeposit: boolean
+): void {
+  let mockVault = VaultContract.bind(vaultAddress);
+  let mockVaultShareToken = TokenContract.bind(vaultAddress);
+  let mockWantToken = TokenContract.bind(mockVault.token());
 
-  // https://github.com/yearn/yearn-vaults/blob/main/contracts/Vault.vy#L786-L790
-  let totalDebt = mockedContract.totalDebt();
-  let tokenBalance = mockedTokenContract.balanceOf(vaultAddress);
-  let newAssets = totalDebt.plus(tokenBalance);
+  // https://github.com/yearn/yearn-vaults/blob/main/contracts/Vault.vy#L834
+  let shares = BigInt.zero();
+  let totalSupply = mockVault.totalSupply();
+  if (totalSupply.gt(BigInt.zero())) {
+    // todo: mock vault._calculateLockedProfit()
+    let _freeFunds = mockVault.totalAssets().minus(BigInt.zero());
 
-  log.info('[TEST] Vault {} total assets updated to {}', [
-    addressString,
-    newAssets.toString(),
-  ]);
+    shares = amount.times(totalSupply).div(_freeFunds);
+  } else {
+    shares = amount;
+  }
+
+  createMockedFunction(
+    vaultAddress,
+    'totalSupply',
+    'totalSupply():(uint256)'
+  ).returns([ethereum.Value.fromUnsignedBigInt(totalSupply.plus(shares))]);
+
+  let previousShares = BigInt.zero();
+  if (!isFirstDeposit) {
+    previousShares = mockVaultShareToken.balanceOf(recipientAddress);
+  }
+
+  // mint vault shares
+  mockERC20TokenBalance(
+    vaultAddress,
+    recipientAddress,
+    shares.plus(previousShares)
+  );
+
+  // transfer erc-20 to vault
+  // mock vault's new balance
+  let prevVaultTokenBal = mockWantToken.balanceOf(vaultAddress);
+  let newVaultTokenBal = prevVaultTokenBal.plus(amount);
+  mockERC20TokenBalance(mockVault.token(), vaultAddress, newVaultTokenBal);
+
+  // mock user's new balance
+  let prevUserTokenBal = mockWantToken.balanceOf(senderAddress);
+  let newUserTokenBal = prevUserTokenBal.minus(amount);
+  mockERC20TokenBalance(mockVault.token(), senderAddress, newUserTokenBal);
+
+  // https://github.com/yearn/yearn-vaults/blob/main/contracts/Vault.vy#L795
+  let totalDebt = mockVault.totalDebt();
   createMockedFunction(
     vaultAddress,
     'totalAssets',
     'totalAssets():(uint256)'
-  ).returns([ethereum.Value.fromUnsignedBigInt(newAssets)]);
+  ).returns([
+    ethereum.Value.fromUnsignedBigInt(newVaultTokenBal.minus(totalDebt)),
+  ]);
+
+  // https://github.com/yearn/yearn-vaults/blob/main/contracts/Vault.vy#L1141
+  let decimals = u8(mockVault.decimals().toI32());
+  let shareValue = BigInt.fromString('10').pow(decimals);
+  if (!totalSupply.equals(BigInt.zero())) {
+    // todo: mock vault._calculateLockedProfit()
+    let _freeFunds = mockVault.totalAssets().minus(BigInt.zero());
+    shareValue = shares.times(_freeFunds).div(totalSupply);
+  }
+  createMockedFunction(
+    vaultAddress,
+    'pricePerShare',
+    'pricePerShare():(uint256)'
+  ).returns([ethereum.Value.fromUnsignedBigInt(shareValue)]);
+
+  // note: there are other views that may be impacted by this mock deposit call. When
+  // performing calls against the mock vault contract, be sure the views the call utilizes
+  // are mocked properly here.
 }
 
 /* Creates a mock Vault contract. The ERC-20 token specified by wantTokenAddress must be mocked before this function is called. */
 export function mockVaultContract(
-  addressString: string,
-  wantTokenAddress: string,
+  vaultAddress: Address,
+  tokenAddress: Address,
   performanceFee: i32 = defaults.i32,
   managementFee: i32 = defaults.i32,
-  treasuryVault: string = defaults.addressString,
+  treasuryVault: Address = Address.fromString(defaults.addressString),
   activation: i32 = defaults.i32,
   apiVersion: string = defaults.string,
   doMockPricePerShare: bool = true
 ): void {
-  log.info('[TEST] Mocking contract calls for Vault {}', [addressString]);
-  let vaultAddress = Address.fromString(addressString);
-  let tokenAddress = Address.fromString(wantTokenAddress);
+  log.info('[TEST] Mocking contract calls for Vault {}', [
+    vaultAddress.toHexString(),
+  ]);
 
   let mockedTokenContract = TokenContract.bind(tokenAddress);
   let tokenDecimals: i32 = mockedTokenContract.decimals();
@@ -75,11 +140,11 @@ export function mockVaultContract(
   ).returns([ethereum.Value.fromI32(managementFee)]);
 
   createMockedFunction(vaultAddress, 'rewards', 'rewards():(address)').returns([
-    ethereum.Value.fromAddress(Address.fromString(treasuryVault)),
+    ethereum.Value.fromAddress(treasuryVault),
   ]);
 
   createMockedFunction(vaultAddress, 'token', 'token():(address)').returns([
-    ethereum.Value.fromAddress(Address.fromString(wantTokenAddress)),
+    ethereum.Value.fromAddress(tokenAddress),
   ]);
 
   createMockedFunction(
@@ -119,21 +184,21 @@ export function mockVaultContract(
   ).returns([ethereum.Value.fromI32(tokenDecimals)]);
 
   // mock this contract's token balance
-  mockERC20TokenBalance(wantTokenAddress, addressString, 0);
-
+  mockERC20TokenBalance(tokenAddress, vaultAddress, BigInt.zero());
+  let pricePerShare = BigInt.fromI32(10).pow(u8(tokenDecimals));
   if (doMockPricePerShare) {
     createMockedFunction(
       vaultAddress,
       'pricePerShare',
       'pricePerShare():(uint256)'
-    ).returns([ethereum.Value.fromI32(10 ** tokenDecimals)]);
+    ).returns([ethereum.Value.fromUnsignedBigInt(pricePerShare)]);
   }
 }
 
 export function createVaultEntityViaNewVaultEvent(
-  vaultAddress: string,
-  registryAddress: string,
-  tokenAddress: string
+  vaultAddress: Address,
+  registryAddress: Address,
+  tokenAddress: Address
 ): VaultSchema {
   let deployment_id = defaults.i32;
   let api_version = defaults.string;
@@ -151,23 +216,23 @@ export function createVaultEntityViaNewVaultEvent(
   mockVaultContract(vaultAddress, tokenAddress);
 
   log.info('[TEST] Calling handleNewVaultInner with mocked event', []);
-  handleNewVaultInner(Address.fromString(registryAddress), mockEvent);
+  handleNewVaultInner(registryAddress, mockEvent);
 
   log.info('[TEST] Loading the newly created vault', []);
-  let v = VaultSchema.load(vaultAddress);
+  let v = VaultSchema.load(vaultAddress.toHexString());
   assert.assertNotNull(v);
   return v as VaultSchema;
 }
 
 export function createMockNewVaultEvent(
-  token: string,
+  token: Address,
   deployment_id: i32,
-  vault: string,
+  vault: Address,
   api_version: string
 ): NewVault {
   log.info('[TEST] Creating mock NewVaultEvent. Vault: {}  Want Token: {}', [
-    vault,
-    token,
+    vault.toHexString(),
+    token.toHexString(),
   ]);
 
   let mockEvent = newMockEvent();
@@ -184,7 +249,7 @@ export function createMockNewVaultEvent(
 
   let tokenParam = new ethereum.EventParam(
     'token',
-    ethereum.Value.fromAddress(Address.fromString(token))
+    ethereum.Value.fromAddress(token)
   );
   let deployment_idParam = new ethereum.EventParam(
     'deployment_id',
@@ -192,7 +257,7 @@ export function createMockNewVaultEvent(
   );
   let vaultParam = new ethereum.EventParam(
     'vault',
-    ethereum.Value.fromAddress(Address.fromString(vault))
+    ethereum.Value.fromAddress(vault)
   );
   let api_versionParam = new ethereum.EventParam(
     'api_version',
@@ -208,15 +273,17 @@ export function createMockNewVaultEvent(
 }
 
 export function createMockDeposit1Call(
-  vaultAddress: string,
-  recipientUserAccountAddress: string,
-  sharesMinted: i32
+  transactionHash: Bytes,
+  vaultAddress: Address,
+  recipientUserAccountAddress: Address,
+  sharesMinted: BigInt
 ): Deposit1Call {
   let mockCall = newMockCall();
+  mockCall.transaction.hash = transactionHash;
 
   let newDepositCall = new Deposit1Call(
-    Address.fromString(vaultAddress),
-    Address.fromString(recipientUserAccountAddress),
+    vaultAddress,
+    recipientUserAccountAddress,
     mockCall.block,
     mockCall.transaction,
     mockCall.inputValues,
@@ -226,7 +293,7 @@ export function createMockDeposit1Call(
   newDepositCall.outputValues = new Array();
   let sharesMintedParam = new ethereum.EventParam(
     'value0',
-    ethereum.Value.fromI32(sharesMinted)
+    ethereum.Value.fromUnsignedBigInt(sharesMinted)
   );
 
   newDepositCall.outputValues.push(sharesMintedParam);

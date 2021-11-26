@@ -6,14 +6,15 @@ import {
 } from '../src/utils/constants';
 
 export function mockERC20Contract(
-  addressString: string,
+  tokenAddress: Address,
   name: string,
   symbol: string,
   usdcValue: i32 = -1, //we can't make an i32 nullable, so this is the best we got
   decimals: i32 = DEFAULT_DECIMALS
 ): void {
-  log.info('[TEST] Mocking contract calls for ERC20 token {}', [addressString]);
-  let tokenAddress = Address.fromString(addressString);
+  log.info('[TEST] Mocking contract calls for ERC20 token {}', [
+    tokenAddress.toHexString(),
+  ]);
   let decimalsVal = ethereum.Value.fromI32(decimals);
 
   createMockedFunction(tokenAddress, 'name', 'name():(string)').returns([
@@ -29,7 +30,11 @@ export function mockERC20Contract(
   ]);
 
   if (usdcValue != -1) {
-    mockUSDCOraclePrice(addressString, 1, usdcValue);
+    mockUSDCOraclePrice(
+      tokenAddress,
+      BigInt.fromI32(1),
+      BigInt.fromI32(usdcValue)
+    );
   }
 
   createMockedFunction(
@@ -37,19 +42,17 @@ export function mockERC20Contract(
     'try_decimals',
     'decimals():(uint8)'
   ).returns([decimalsVal]);
-  log.info('token address {}', [addressString]);
+  log.info('token address {}', [tokenAddress.toHexString()]);
 }
 
 export function mockUSDCOraclePrice(
-  tokenAddressString: string,
-  tokenQty: i32,
-  usdcQty: i32
+  tokenAddress: Address,
+  tokenQty: BigInt,
+  usdcQty: BigInt
 ): void {
-  let tokenAddressVal = ethereum.Value.fromAddress(
-    Address.fromString(tokenAddressString)
-  );
-  let tokenQtyVal = ethereum.Value.fromI32(tokenQty);
-  let usdcQtyVal = ethereum.Value.fromI32(usdcQty);
+  let tokenAddressVal = ethereum.Value.fromAddress(tokenAddress);
+  let tokenQtyVal = ethereum.Value.fromUnsignedBigInt(tokenQty);
+  let usdcQtyVal = ethereum.Value.fromUnsignedBigInt(usdcQty);
 
   // these mocks are non-exhaustive and may need to be expanded
   createMockedFunction(
@@ -78,17 +81,15 @@ export function mockUSDCOraclePrice(
 }
 
 export function mockERC20TokenBalance(
-  tokenAddressString: string,
-  accountAddressString: string,
-  desiredBalance: i32
+  tokenAddress: Address,
+  accountAddress: Address,
+  desiredBalance: BigInt
 ): void {
   log.info('[TEST] Mocking balanceOf for token {}, account {}. amount: {}', [
-    tokenAddressString,
-    accountAddressString,
+    tokenAddress.toHexString(),
+    accountAddress.toHexString(),
     desiredBalance.toString(),
   ]);
-  let tokenAddress = Address.fromString(tokenAddressString);
-  let accountAddress = Address.fromString(accountAddressString);
 
   createMockedFunction(
     tokenAddress,
@@ -96,7 +97,5 @@ export function mockERC20TokenBalance(
     'balanceOf(address):(uint256)'
   )
     .withArgs([ethereum.Value.fromAddress(accountAddress)])
-    .returns([
-      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(desiredBalance)),
-    ]);
+    .returns([ethereum.Value.fromUnsignedBigInt(desiredBalance)]);
 }

@@ -120,10 +120,11 @@ test('Can perform an initial deposit into a Vault using a deposit1() call', () =
     .concat('-')
     .concat(vault_address.toHexString());
 
-  // pricePerShare is 10 ** decimals, , so we can avoid having to do the whole (vault.balanceOf(account) * (vault.pricePerShare() / 10**vault.decimals()))
-  let pricePerShare = BigInt.fromString('10').pow(u8(DEFAULT_DECIMALS));
-  let balancePosition = shares_minted;
   // mock pricePerShare in deposit?
+  let pricePerShare = BigInt.fromString('10').pow(u8(DEFAULT_DECIMALS));
+  // pricePerShare is 10 ** decimals, , so we can avoid having to do the whole (vault.balanceOf(account) * (vault.pricePerShare() / 10**vault.decimals()))
+
+  let balancePosition = shares_minted;
 
   assert.fieldEquals('AccountVaultPosition', positionId, 'account', accountId);
   assert.fieldEquals(
@@ -304,6 +305,7 @@ test('Can perform an initial deposit into a Vault using a deposit1() call', () =
     balancePosition.toString()
   );
   assert.fieldEquals('VaultUpdate', vaultUpdateId, 'returnsGenerated', '0');
+
   assert.fieldEquals(
     'Vault',
     vault_address.toHexString(),

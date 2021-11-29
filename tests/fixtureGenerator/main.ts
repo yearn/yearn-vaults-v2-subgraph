@@ -16,7 +16,7 @@ let Web3 = require('web3-eth');
 async function main() {
   // Must be an archive node.
   let config = JSON.parse(
-    fs.readFileSync(path.resolve(__dirname, 'config.json'))
+    fs.readFileSync(path.resolve(__dirname, '../config.json'))
   );
   let w3 = new Web3(config.nodeUrl);
   w3.handleRevert = true;
@@ -25,18 +25,65 @@ async function main() {
   let wantTokenAddress = '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48';
   await createUSDCVault_1(w3, vaultAddress, wantTokenAddress);
   await addStrategyToUSDCVault_2(w3, vaultAddress);
-  await depositToUSDCVault_3(w3, vaultAddress, wantTokenAddress);
+
+  let depositor = '0x253c5cBDd08838DaD5493D511E17Aa1ac5eAB51B';
+  await depositToUSDCVault_3(w3, vaultAddress, wantTokenAddress, depositor);
+  await withdrawFromVaultWithSpecAmount_4(
+    w3,
+    vaultAddress,
+    wantTokenAddress,
+    depositor
+  );
+}
+
+/* Intended to mock the chain state for testing https://etherscan.io/tx/0xfbe5fe8f992480569f67f96dc35af74dfd38b0c20cae2e7cd9d949d9629e997b */
+async function withdrawFromVaultWithSpecAmount_4(
+  w3,
+  vaultAddress: string,
+  wantTokenAddress: string,
+  depositor: string
+) {
+  let block = '11680761';
+  let mockName = 'WithdrawFromVaultWithSpecAmount_4';
+
+  let vault = await buildVaultFixture(w3, vaultAddress, block);
+  let vaultErc20 = await buildERC20Fixture(w3, vaultAddress, block, [
+    depositor,
+  ]);
+
+  let wantErc20 = await buildERC20Fixture(w3, wantTokenAddress, block, [
+    depositor,
+    vaultAddress,
+  ]);
+
+  let fixtures = [vault, vaultErc20, wantErc20];
+  let extraVariableDecls = {
+    VaultAddress: vaultAddress,
+    WantTokenAddress: wantTokenAddress,
+    Block: block,
+    DepositorAddress: depositor,
+  };
+
+  let script = convertFixturesToAssemblyScript(
+    mockName,
+    fixtures,
+    [],
+    [],
+    extraVariableDecls
+  );
+
+  writeFixtureScriptFile(mockName, script);
 }
 
 /* Intended to mock the chain state so we can test https://etherscan.io/tx/0xc1c33bd1a42e6c57134275be180376ef79d4e3b5a09162640ea3d01fb96e8ce6 */
 async function depositToUSDCVault_3(
   w3,
   vaultAddress: string,
-  wantTokenAddress: string
+  wantTokenAddress: string,
+  depositor: string
 ) {
   let block = '11680659';
   let mockName = 'DepositToVaultWithSpecAmount_3';
-  let depositor = '0x253c5cBDd08838DaD5493D511E17Aa1ac5eAB51B';
   let oracleAddress = '0x83d95e0d5f402511db06817aff3f9ea88224b030';
 
   let vault = await buildVaultFixture(w3, vaultAddress, block);

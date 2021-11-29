@@ -21,8 +21,15 @@ import {
 } from '@graphprotocol/graph-ts';
 
 export namespace ${mockName} {
-  export function mockChainState(): void {
 `;
+  for (const varName in extraVariableDecls) {
+    script = script.concat(`
+  export const ${varName}="${extraVariableDecls[varName]}";`);
+  }
+
+  script = script.concat(`
+  export function mockChainState(): void {
+  `);
   for (const i in fixtures) {
     let s = fixture2AssemblyScript(fixtures[i]);
     script = script.concat(s);
@@ -31,11 +38,6 @@ export namespace ${mockName} {
   }
   `);
 
-  for (const varName in extraVariableDecls) {
-    script = script.concat(`
-  export const ${varName}="${extraVariableDecls[varName]}";
-`);
-  }
   /*
   for (const i in contractCalls) {
     let s = generateContractCallScript(i, contractCalls[i]);

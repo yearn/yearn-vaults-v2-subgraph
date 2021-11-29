@@ -1,9 +1,9 @@
 import {
   AddStrategy1Call as AddStrategyV2Call,
   AddStrategyCall as AddStrategyV1Call,
-} from '../generated/Registry/Vault';
+} from '../../generated/Registry/Vault';
 import { BigInt, ethereum, log, Address } from '@graphprotocol/graph-ts';
-import { defaults } from './default';
+import { defaults } from '../default';
 
 export function createMockAddStrategyV1Call(
   strategy: Address,

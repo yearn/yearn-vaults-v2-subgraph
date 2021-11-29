@@ -22,18 +22,13 @@ async function main() {
   w3.handleRevert = true;
 
   let vaultAddress = '0x5f18c75abdae578b483e5f43f12a39cf75b973a9';
-  let wantTokenAddress = '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48';
+  let wantTokenAddress = '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48';
   await createUSDCVault_1(w3, vaultAddress, wantTokenAddress);
   await addStrategyToUSDCVault_2(w3, vaultAddress);
 
-  let depositor = '0x253c5cBDd08838DaD5493D511E17Aa1ac5eAB51B';
+  let depositor = '0x253c5cbdd08838dad5493d511e17aa1ac5eab51b';
   await depositToUSDCVault_3(w3, vaultAddress, wantTokenAddress, depositor);
-  await withdrawFromVaultWithSpecAmount_4(
-    w3,
-    vaultAddress,
-    wantTokenAddress,
-    depositor
-  );
+  await withdrawFromVaultWithSpecAmount_4(w3, vaultAddress, wantTokenAddress, depositor);
 }
 
 /* Intended to mock the chain state for testing https://etherscan.io/tx/0xfbe5fe8f992480569f67f96dc35af74dfd38b0c20cae2e7cd9d949d9629e997b */
@@ -43,7 +38,7 @@ async function withdrawFromVaultWithSpecAmount_4(
   wantTokenAddress: string,
   depositor: string
 ) {
-  let block = '11680761';
+  let block = "11680761";
   let mockName = 'WithdrawFromVaultWithSpecAmount_4';
 
   let vault = await buildVaultFixture(w3, vaultAddress, block);
@@ -80,7 +75,7 @@ async function depositToUSDCVault_3(
   w3,
   vaultAddress: string,
   wantTokenAddress: string,
-  depositor: string
+  depositor: string,
 ) {
   let block = '11680659';
   let mockName = 'DepositToVaultWithSpecAmount_3';

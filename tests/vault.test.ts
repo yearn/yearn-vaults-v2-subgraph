@@ -7,9 +7,10 @@ import {
   ByteArray,
   ethereum,
 } from '@graphprotocol/graph-ts';
-import { createRegistryV1Entity } from './registry';
-import { createMockDeposit1Call } from './vault';
-import { createMockAddStrategyV1Call } from './strategy';
+import { createRegistryV1Entity } from './util/registryEvents';
+import { createMockDeposit1Call } from './util/vaultCalls';
+import { createMockAddStrategyV1Call } from './util/strategyCalls';
+import { createMockNewVaultEvent } from './util/vaultEvents';
 import {
   handleDeposit,
   handleAddStrategy,
@@ -17,7 +18,7 @@ import {
 import { CreateMockUSDCVault_1 } from './fixtures/CreateMockUSDCVault_1';
 import { AddStrategyToUSDCVault_2 } from './fixtures/AddStrategyToUSDCVault_2';
 import { DepositToVaultWithSpecAmount_3 } from './fixtures/DepositToVaultWithSpecAmount_3';
-import { createMockNewVaultEvent } from './vault';
+import { WithdrawFromVaultWithSpecAmount_4 } from './fixtures/WithdrawFromVaultWithSpecAmount_4'
 import { handleNewVaultInner } from '../src/mappings/registryMappings';
 import {
   Vault as VaultSchema,
@@ -35,10 +36,9 @@ test('Can create registry via NewRelease event', () => {
 });
 
 test('Can create a Vault entity via NewVault event', () => {
-  CreateMockUSDCVault_1();
-  // from CreateMockUSDCVault_1. Eventually this should be de-duplicated
-  let vaultAddress = '0x5f18c75abdae578b483e5f43f12a39cf75b973a9';
-  let wantTokenAddress = '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48';
+  CreateMockUSDCVault_1.mockChainState();
+  let vaultAddress = CreateMockUSDCVault_1.VaultAddress
+  let wantTokenAddress = CreateMockUSDCVault_1.WantTokenAddress
   let apiVersion = '0.3.0';
 
   let mockEvent = createMockNewVaultEvent(
@@ -62,10 +62,9 @@ test('Can create a Vault entity via NewVault event', () => {
 });
 
 test('Can add a strategy to a vault using handleAddStrategyV1 (call)', () => {
-  AddStrategyToUSDCVault_2();
-  // from AddStrategyToUSDCVault_2
-  let vaultAddress = '0x5f18c75abdae578b483e5f43f12a39cf75b973a9';
-  let strategyAddress = '0x4d7d4485fd600c61d840ccbec328bfd76a050f87';
+  AddStrategyToUSDCVault_2.mockChainState();
+  let vaultAddress = AddStrategyToUSDCVault_2.VaultAddress;
+  let strategyAddress = AddStrategyToUSDCVault_2.StrategyAddress;
 
   // from https://etherscan.io/tx/0x3e059ed2652468576e10ea90bc1c3fcf2f125bbdb31c2f9063cb5108c68e1c59#eventlog
   let debtLimit = '9500';
@@ -88,14 +87,14 @@ test('Can add a strategy to a vault using handleAddStrategyV1 (call)', () => {
 });
 
 test('Can perform an initial deposit into a Vault using a deposit1 (call)', () => {
-  DepositToVaultWithSpecAmount_3();
+  DepositToVaultWithSpecAmount_3.mockChainState();
   // from DepositToVaultWithSpecAmount_3
-  let depositor = '0x253c5cbdd08838dad5493d511e17aa1ac5eab51b';
-  let txnHash =
-    '0xc1c33bd1a42e6c57134275be180376ef79d4e3b5a09162640ea3d01fb96e8ce6';
-  let vaultAddress = '0x5f18c75abdae578b483e5f43f12a39cf75b973a9';
-  let wantAddress = '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48';
+  let depositor = DepositToVaultWithSpecAmount_3.DepositorAddress;
+  let vaultAddress = DepositToVaultWithSpecAmount_3.VaultAddress;
+  let wantAddress = DepositToVaultWithSpecAmount_3.WantTokenAddress;
   let sharesMinted = '79056085';
+  let txnHash =
+  '0xc1c33bd1a42e6c57134275be180376ef79d4e3b5a09162640ea3d01fb96e8ce6';
 
   let mockCall = createMockDeposit1Call(
     Bytes.fromByteArray(ByteArray.fromHexString(txnHash)),
@@ -274,6 +273,11 @@ test('Can perform an initial deposit into a Vault using a deposit1 (call)', () =
   assert.fieldEquals('Deposit', depositId, 'tokenAmount', sharesMinted);
   assert.fieldEquals('Deposit', depositId, 'sharesMinted', sharesMinted);
   assert.fieldEquals('Deposit', depositId, 'transaction', transactionHashId);
+});
+
+test('Can perform a withdrawl from a Vault using withdraw (amount) (call)', () => {
+  WithdrawFromVaultWithSpecAmount_4.mockChainState();
+  
 });
 
 clearStore();

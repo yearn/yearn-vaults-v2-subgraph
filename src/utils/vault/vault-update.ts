@@ -72,10 +72,11 @@ function createVaultUpdate(
 
   vault.latestUpdate = vaultUpdate.id;
   vault.balanceTokens = totalAssets;
+  // todo: current implementation of balanceTokensIdle does not update when debt is issued to strategies
   vault.balanceTokensIdle = vault.balanceTokensIdle
     .plus(tokensDeposited)
     .minus(tokensWithdrawn);
-  // todo: balanceTokensIdle (im 90 pct sure the update above is incorrect), balanceTokensInvested
+  // todo: balanceTokensInvested
   vault.sharesSupply = vault.sharesSupply.plus(sharesMinted).minus(sharesBurnt);
   vault.save();
 

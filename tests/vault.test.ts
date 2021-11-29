@@ -7,9 +7,10 @@ import {
   ByteArray,
   ethereum,
 } from '@graphprotocol/graph-ts';
-import { createRegistryV1Entity } from './registry';
-import { createMockDeposit1Call } from './vault';
-import { createMockAddStrategyV1Call } from './strategy';
+import { createRegistryV1Entity } from './util/registryEvents';
+import { createMockDeposit1Call } from './util/vaultCalls';
+import { createMockAddStrategyV1Call } from './util/strategyCalls';
+import { createMockNewVaultEvent } from './util/vaultEvents';
 import {
   handleDeposit,
   handleAddStrategy,
@@ -17,7 +18,6 @@ import {
 import { CreateMockUSDCVault_1 } from './fixtures/CreateMockUSDCVault_1';
 import { AddStrategyToUSDCVault_2 } from './fixtures/AddStrategyToUSDCVault_2';
 import { DepositToVaultWithSpecAmount_3 } from './fixtures/DepositToVaultWithSpecAmount_3';
-import { createMockNewVaultEvent } from './vault';
 import { handleNewVaultInner } from '../src/mappings/registryMappings';
 import {
   Vault as VaultSchema,

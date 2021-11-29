@@ -1,10 +1,10 @@
 import { assert } from 'matchstick-as/assembly/index';
-import { Registry as RegistrySchema } from '../generated/schema';
-import { handleNewReleaseInner } from '../src/mappings/registryMappings';
+import { Registry as RegistrySchema } from '../../generated/schema';
+import { handleNewReleaseInner } from '../../src/mappings/registryMappings';
 import { BigInt, ethereum, log, Address } from '@graphprotocol/graph-ts';
 import { newMockEvent } from 'matchstick-as';
-import { NewRelease } from '../generated/Registry/Registry';
-import { defaults } from './default';
+import { NewRelease } from '../../generated/Registry/Registry';
+import { defaults } from '../default';
 
 export function createMockNewReleaseEvent(
   release_id: i32,

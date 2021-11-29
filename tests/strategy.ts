@@ -1,63 +1,62 @@
-import { assert, createMockedFunction } from 'matchstick-as/assembly/index';
-import { AddStrategy1Call as AddStrategyV2Call } from '../generated/Registry/Vault';
-import { Strategy as StrategySchema } from '../generated/schema';
-import { handleAddStrategyV2 } from '../src/mappings/vaultMappings';
+import {
+  AddStrategy1Call as AddStrategyV2Call,
+  AddStrategyCall as AddStrategyV1Call,
+} from '../generated/Registry/Vault';
 import { BigInt, ethereum, log, Address } from '@graphprotocol/graph-ts';
 import { defaults } from './default';
 
-export function mockStrategyContract(
-  strategyAddress: Address,
-  name: string = 'UnnamedStrategy'
-): void {
-  log.info('[TEST] Mocking contract calls for strategy {}', [
-    strategyAddress.toHexString(),
-  ]);
-
-  createMockedFunction(strategyAddress, 'name', 'name():(string)').returns([
-    ethereum.Value.fromString(name),
-  ]);
-
-  // no idea what this is for, so mocking to whatever the default is for Vault.vy
-  createMockedFunction(
-    strategyAddress,
-    'healthCheck',
-    'healthCheck():(address)'
-  ).returns([ethereum.Value.fromAddress(defaults.address)]);
-
-  // todo: find out if this is correct
-  createMockedFunction(
-    strategyAddress,
-    'doHealthCheck',
-    'doHealthCheck():(bool)'
-  ).returns([ethereum.Value.fromBoolean(true)]);
-}
-
-export function createStrategyEntityViaAddStrategyV2(
-  strategyAddress: Address,
-  vaultAddress: Address
-): StrategySchema {
-  log.info('[TEST] Creating mocked AddStrategyv2', ['']);
-  let debtRatio = 1;
-  let minDebtPerHarvest = 100;
-  let maxDebtPerHarvest = 100000;
-  let performanceFee = 1000;
-
-  let mockCall = createMockAddStrategyV2Call(
-    strategyAddress,
+export function createMockAddStrategyV1Call(
+  strategy: Address,
+  vaultAddress: Address,
+  debtLimit: string,
+  rateLimit: string,
+  performanceFee: string
+): AddStrategyV1Call {
+  let mockTransaction = new ethereum.Transaction(
+    defaults.address,
+    defaults.bigInt,
+    defaults.address,
     vaultAddress,
-    debtRatio,
-    minDebtPerHarvest,
-    maxDebtPerHarvest,
-    performanceFee
+    defaults.bigInt,
+    defaults.bigInt,
+    defaults.bigInt,
+    defaults.addressBytes
   );
-  mockStrategyContract(strategyAddress);
 
-  log.info('[TEST] Calling handleAddStrategyV2 with mocked call', []);
-  handleAddStrategyV2(mockCall);
+  let addStrategyV1Call = new AddStrategyV1Call(
+    vaultAddress,
+    defaults.address,
+    defaults.block,
+    mockTransaction,
+    [],
+    []
+  );
 
-  let strategy = StrategySchema.load(strategyAddress.toHexString());
-  assert.assertNotNull(strategy);
-  return strategy as StrategySchema;
+  addStrategyV1Call.inputValues = new Array();
+
+  let strategyParam = new ethereum.EventParam(
+    'strategy',
+    ethereum.Value.fromAddress(strategy)
+  );
+  let debtLimitParam = new ethereum.EventParam(
+    'debtLimit',
+    ethereum.Value.fromUnsignedBigInt(BigInt.fromString(debtLimit))
+  );
+  let rateLimitParam = new ethereum.EventParam(
+    'rateLimit',
+    ethereum.Value.fromUnsignedBigInt(BigInt.fromString(rateLimit))
+  );
+  let performanceFeeParam = new ethereum.EventParam(
+    'performanceFee',
+    ethereum.Value.fromUnsignedBigInt(BigInt.fromString(performanceFee))
+  );
+
+  addStrategyV1Call.inputValues.push(strategyParam);
+  addStrategyV1Call.inputValues.push(debtLimitParam);
+  addStrategyV1Call.inputValues.push(rateLimitParam);
+  addStrategyV1Call.inputValues.push(performanceFeeParam);
+
+  return addStrategyV1Call;
 }
 
 export function createMockAddStrategyV2Call(

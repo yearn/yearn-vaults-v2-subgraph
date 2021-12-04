@@ -34,6 +34,45 @@ async function main() {
     wantTokenAddress,
     depositor
   );
+  let strategyAddress = '0x4d7d4485fd600c61d840ccbec328bfd76a050f87';
+  await harvestStrategy_4(w3, vaultAddress, wantTokenAddress, strategyAddress);
+}
+
+/* Intended to mock the chain state for testing https://etherscan.io/tx/0x03810d161c9d156415b307e4bc72ede7e3b2df801c8160ce6c4e5ba8e7d9a4c7 */
+async function harvestStrategy_4(
+  w3,
+  vaultAddress: string,
+  wantTokenAddress: string,
+  strategyAddress: string
+) {
+  let block = '11685275';
+  let mockName = 'HarvestStrategy_4';
+
+  let vault = await buildVaultFixture(w3, vaultAddress, block);
+  let strategy = await buildStrategyFixture(w3, strategyAddress, block);
+
+  let wantErc20 = await buildERC20Fixture(w3, wantTokenAddress, block, [
+    vaultAddress,
+    strategyAddress,
+  ]);
+  let fixtures = [vault, strategy, wantErc20];
+
+  let extraVariableDecls = {
+    VaultAddress: vaultAddress,
+    WantTokenAddress: wantTokenAddress,
+    Block: block,
+    StrategyAddress: strategyAddress,
+  };
+
+  let script = convertFixturesToAssemblyScript(
+    mockName,
+    fixtures,
+    [],
+    [],
+    extraVariableDecls
+  );
+
+  writeFixtureScriptFile(mockName, script);
 }
 
 /* Intended to mock the chain state for testing https://etherscan.io/tx/0xfbe5fe8f992480569f67f96dc35af74dfd38b0c20cae2e7cd9d949d9629e997b */

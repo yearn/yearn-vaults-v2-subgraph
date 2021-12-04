@@ -301,7 +301,6 @@ test('Can perform a withdrawl from a Vault using withdraw (amount) (call)', () =
   let positionId = depositor.concat('-').concat(vaultAddress);
   assert.fieldEquals('AccountVaultPosition', positionId, 'balanceShares', '0');
   assert.fieldEquals('AccountVaultPosition', positionId, 'balanceTokens', '0');
-  assert.fieldEquals('AccountVaultPosition', positionId, 'balanceShares', '0');
   // todo: test broken
   /*
   assert.fieldEquals(

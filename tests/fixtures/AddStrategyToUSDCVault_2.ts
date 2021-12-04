@@ -103,5 +103,25 @@ export namespace AddStrategyToUSDCVault_2 {
       'name',
       'name():(string)'
     ).returns([ethereum.Value.fromString('StrategyGenericLevCompFarm')]);
+
+    createMockedFunction(
+      Address.fromString('0x4d7d4485fd600c61d840ccbec328bfd76a050f87'),
+      'want',
+      'want():(address)'
+    ).returns([
+      ethereum.Value.fromAddress(
+        Address.fromString('0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48')
+      ),
+    ]);
+
+    createMockedFunction(
+      Address.fromString('0x4d7d4485fd600c61d840ccbec328bfd76a050f87'),
+      'vault',
+      'vault():(address)'
+    ).returns([
+      ethereum.Value.fromAddress(
+        Address.fromString('0x5f18C75AbDAe578b483E5F43f12a39cF75b973a9')
+      ),
+    ]);
   }
 }

@@ -126,6 +126,16 @@ export async function buildStrategyFixture(
         fnSignature: 'name():(string)',
         value: [await strategy.methods.name().call({}, block)],
       },
+      want: {
+        fnName: 'want',
+        fnSignature: 'want():(address)',
+        value: [await strategy.methods.want().call({}, block)],
+      },
+      vault: {
+        fnName: 'vault',
+        fnSignature: 'vault():(address)',
+        value: [await strategy.methods.vault().call({}, block)],
+      },
     },
   };
   return fixture;

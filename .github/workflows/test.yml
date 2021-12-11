@@ -32,6 +32,9 @@ jobs:
       - name: Install dependencies
         run: yarn --frozen-lockfile
 
+      - name: Build subgraph.yaml for mainnet
+        run: yarn prepare:mainnet
+
       - name: Run graph codegen
         run: yarn codegen
 

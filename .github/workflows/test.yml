@@ -38,8 +38,5 @@ jobs:
       - name: Run graph codegen
         run: yarn codegen
 
-      - name: Build testing fixtures
-        run: yarn build:fixtures
-
       - name: Run matchstick tests
         run: yarn test

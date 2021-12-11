@@ -6,14 +6,11 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
-    strategy:
-      matrix:
-        node-version: [12.x]
-
     steps:
-      - uses: actions/checkout@v2
+      - name: Check out github repository
+        uses: actions/checkout@v2
         with:
-          persist-credentials: false
+          fetch-depth: 1
 
       - name: Cache node modules
         uses: actions/cache@v2
@@ -27,22 +24,19 @@ jobs:
             ${{ runner.os }}-build-
             ${{ runner.os }}-
 
-      - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v2
+      - name: Install node
+        uses: actions/setup-node@v1
         with:
-          node-version: ${{ matrix.node-version }}
-          cache: "npm"
-
-      - name: Reconfigure git to use HTTP authentication
-        run: >
-          git config --global url."https://github.com/".insteadOf
-          ssh://git@github.com/
+          node-version: "12.x"
 
       - name: Install dependencies
         run: yarn --frozen-lockfile
+
       - name: Run graph codegen
         run: yarn codegen
+
       - name: Build testing fixtures
         run: yarn build:fixtures
+
       - name: Run matchstick tests
         run: yarn test

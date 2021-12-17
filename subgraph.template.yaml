@@ -179,6 +179,7 @@ dataSources:
           handler: handleDepositEvent
         - event: Withdraw(indexed address,uint256,uint256)
           handler: handleWithdrawEvent
+<<<<<<< HEAD
           # V1: StrategyAdded(strategy,debtLimit,rateLimit,performanceFee)
         - event: StrategyAdded(indexed address,uint256,uint256,uint256)
           handler: handleStrategyAddedV1
@@ -186,6 +187,8 @@ dataSources:
         - event: StrategyAdded(indexed address,uint256,uint256,uint256,uint256)
           handler: handleStrategyAddedV2
       {{#callHandlersEnabled}}
+=======
+>>>>>>> feat(mapping): add withdrawl event mapping+test
       callHandlers:
         - function: deposit()
           handler: handleDeposit
@@ -265,6 +268,7 @@ templates:
           handler: handleDepositEvent
         - event: Withdraw(indexed address,uint256,uint256)
           handler: handleWithdrawEvent
+<<<<<<< HEAD
           # V1: StrategyAdded(strategy,debtLimit,rateLimit,performanceFee)
         - event: StrategyAdded(indexed address,uint256,uint256,uint256)
           handler: handleStrategyAddedV1
@@ -274,6 +278,8 @@ templates:
         - event: UpdateHealthCheck(indexed address)
           handler: handleUpdateHealthCheck
       {{#callHandlersEnabled}}
+=======
+>>>>>>> feat(mapping): add withdrawl event mapping+test
       callHandlers:
         - function: deposit()
           handler: handleDeposit

@@ -15,6 +15,7 @@ import {
   AddStrategyCall as AddStrategyV1Call,
   AddStrategy1Call as AddStrategyV2Call,
   Deposit as DepositEvent,
+  Withdraw as WithdrawEvent,
   UpdatePerformanceFee as UpdatePerformanceFeeEvent,
   UpdateManagementFee as UpdateManagementFeeEvent,
   StrategyAddedToQueue as StrategyAddedToQueueEvent,
@@ -370,6 +371,30 @@ export function handleDepositWithAmountAndRecipient(call: Deposit2Call): void {
     amount,
     sharesMinted,
     call.block.timestamp
+  );
+}
+
+export function handleWithdrawEvent(event: WithdrawEvent): void {
+  log.debug('[Vault mappings] Handle withdraw event', []);
+  let amount = event.params.amount;
+  let sharesBurnt = event.params.shares;
+  let recipient = event.params.recipient;
+  let vaultAddress = event.address;
+
+  log.info('[Vault mappings] Handle withdraw (event) shares {} - amount {}', [
+    sharesBurnt.toString(),
+    amount.toString(),
+  ]);
+
+  let transaction = getOrCreateTransactionFromEvent(event, 'WithdrawEvent');
+
+  vaultLibrary.withdraw(
+    vaultAddress,
+    recipient,
+    amount,
+    sharesBurnt,
+    transaction,
+    event.block.timestamp
   );
 }
 

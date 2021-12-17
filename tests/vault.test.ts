@@ -17,12 +17,13 @@ import { createMockAddStrategyV1Call } from './util/strategyCalls';
 import {
   createMockDepositEvent,
   createMockNewVaultEvent,
+  createMockWithdrawEvent,
 } from './util/vaultEvents';
 import {
   handleDeposit,
   handleWithdrawWithShares,
   handleAddStrategy,
-  handleWithdraw,
+  handleWithdrawEvent,
   handleDepositEvent,
 } from '../src/mappings/vaultMappings';
 import { CreateMockUSDCVault_1 } from './fixtures/CreateMockUSDCVault_1';
@@ -133,7 +134,6 @@ test('Can perform a withdrawl from a Vault using withdraw (amount) (call)', () =
   WithdrawFromVaultWithSpecAmount_4.mockChainState();
   let vaultAddress = WithdrawFromVaultWithSpecAmount_4.VaultAddress;
   let depositor = WithdrawFromVaultWithSpecAmount_4.DepositorAddress;
-  let wantAddress = WithdrawFromVaultWithSpecAmount_4.WantTokenAddress;
   let txnHash =
     '0xfbe5fe8f992480569f67f96dc35af74dfd38b0c20cae2e7cd9d949d9629e997b';
   let amount = '79056085';
@@ -192,6 +192,37 @@ test('Can perform an initial deposit into a Vault using a deposit event', () => 
     depositor,
     vaultAddress,
     wantAddress,
+    txnHash,
+    amount,
+    amount,
+    pricePerShare.toString()
+  );
+});
+
+test('Can perform an initial withdraw from a Vault using a withdraw event', () => {
+  WithdrawFromVaultWithSpecAmount_4.mockChainState();
+  let vaultAddress = WithdrawFromVaultWithSpecAmount_4.VaultAddress;
+  let beneficiary = WithdrawFromVaultWithSpecAmount_4.DepositorAddress;
+  let txnHash =
+    '0xfbe5fe8f992480569f67f96dc35af74dfd38b0c20cae2e7cd9d949d9629e997b';
+  let amount = '79056085';
+
+  let mockEvent = createMockWithdrawEvent(
+    Bytes.fromByteArray(ByteArray.fromHexString(txnHash)),
+    Address.fromString(vaultAddress),
+    Address.fromString(beneficiary),
+    BigInt.fromString(amount),
+    BigInt.fromString(amount)
+  );
+
+  handleWithdrawEvent(mockEvent);
+
+  // @ts-ignore
+  let pricePerShare = BigInt.fromString('10').pow(u8(6));
+
+  validateWithdrawalStateTransition(
+    beneficiary,
+    vaultAddress,
     txnHash,
     amount,
     amount,

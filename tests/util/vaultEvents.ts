@@ -3,6 +3,7 @@ import {
   StrategyReported as StrategyReported_v0_3_0_v0_3_1_Event,
   StrategyReported1 as StrategyReportedEvent,
   Deposit as DepositEvent,
+  Withdraw as WithdrawEvent,
 } from '../../generated/Registry/Vault';
 import {
   BigInt,
@@ -133,7 +134,7 @@ export function createMockStrategyReported_v3_0_v3_1_Event(
   return strategyReportedEvent;
 }
 
-// Based on https://github.com/yearn/yearn-vaults/blob/e592277b1d8f0a56b68f39f9f2551a80ec343266/contracts/Vault.vy#L923
+// https://github.com/yearn/yearn-vaults/blob/e592277b1d8f0a56b68f39f9f2551a80ec343266/contracts/Vault.vy#L923
 export function createMockDepositEvent(
   transactionHash: Bytes,
   vaultAddress: Address,
@@ -174,4 +175,47 @@ export function createMockDepositEvent(
   depositEvent.parameters.push(sharesParam);
 
   return depositEvent;
+}
+
+// https://github.com/yearn/yearn-vaults/blob/e592277b1d8f0a56b68f39f9f2551a80ec343266/contracts/Vault.vy#L1149
+export function createMockWithdrawEvent(
+  transactionHash: Bytes,
+  vaultAddress: Address,
+  recipientUserAccountAddress: Address,
+  sharesBurned: BigInt,
+  amountWithdrawn: BigInt
+): WithdrawEvent {
+  let mockEvent = newMockEvent();
+  mockEvent.transaction.hash = transactionHash;
+
+  let withdrawEvent = new WithdrawEvent(
+    vaultAddress, // @ts-ignore
+    mockEvent.logIndex,
+    mockEvent.transactionLogIndex,
+    mockEvent.logType,
+    mockEvent.block,
+    mockEvent.transaction,
+    mockEvent.parameters
+  );
+
+  let recipientParam = new ethereum.EventParam(
+    'recipient',
+    ethereum.Value.fromAddress(recipientUserAccountAddress)
+  );
+
+  let amountParam = new ethereum.EventParam(
+    'amount',
+    ethereum.Value.fromUnsignedBigInt(amountWithdrawn)
+  );
+
+  let sharesParam = new ethereum.EventParam(
+    'shares',
+    ethereum.Value.fromUnsignedBigInt(sharesBurned)
+  );
+
+  withdrawEvent.parameters.push(recipientParam);
+  withdrawEvent.parameters.push(amountParam);
+  withdrawEvent.parameters.push(sharesParam);
+
+  return withdrawEvent;
 }

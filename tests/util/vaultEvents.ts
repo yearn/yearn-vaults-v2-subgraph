@@ -2,6 +2,7 @@ import { NewVault } from '../../generated/Registry/Registry';
 import {
   StrategyReported as StrategyReported_v0_3_0_v0_3_1_Event,
   StrategyReported1 as StrategyReportedEvent,
+  Deposit as DepositEvent,
 } from '../../generated/Registry/Vault';
 import {
   BigInt,
@@ -14,7 +15,7 @@ import {
 import { newMockEvent } from 'matchstick-as';
 
 export function createMockNewVaultEvent(
-  token: Address,
+  token: Address, // @ts-ignore
   deployment_id: i32,
   vault: Address,
   api_version: string
@@ -25,7 +26,7 @@ export function createMockNewVaultEvent(
   ]);
 
   let mockEvent = newMockEvent();
-  let newVaultEvent = new NewVault(
+  let newVaultEvent = new NewVault( // @ts-ignore
     mockEvent.address,
     mockEvent.logIndex,
     mockEvent.transactionLogIndex,
@@ -75,7 +76,7 @@ export function createMockStrategyReported_v3_0_v3_1_Event(
 ): StrategyReported_v0_3_0_v0_3_1_Event {
   let mockEvent = newMockEvent();
   let strategyReportedEvent = new StrategyReported_v0_3_0_v0_3_1_Event(
-    vaultAddress,
+    vaultAddress, // @ts-ignore
     mockEvent.logIndex,
     mockEvent.transactionLogIndex,
     mockEvent.logType,
@@ -130,4 +131,47 @@ export function createMockStrategyReported_v3_0_v3_1_Event(
   strategyReportedEvent.parameters.push(debtAddedParam);
   strategyReportedEvent.parameters.push(debtLimitParam);
   return strategyReportedEvent;
+}
+
+// Based on https://github.com/yearn/yearn-vaults/blob/e592277b1d8f0a56b68f39f9f2551a80ec343266/contracts/Vault.vy#L923
+export function createMockDepositEvent(
+  transactionHash: Bytes,
+  vaultAddress: Address,
+  recipientUserAccountAddress: Address,
+  sharesMinted: BigInt,
+  amountDeposited: BigInt
+): DepositEvent {
+  let mockEvent = newMockEvent();
+  mockEvent.transaction.hash = transactionHash;
+
+  let depositEvent = new DepositEvent(
+    vaultAddress, // @ts-ignore
+    mockEvent.logIndex,
+    mockEvent.transactionLogIndex,
+    mockEvent.logType,
+    mockEvent.block,
+    mockEvent.transaction,
+    mockEvent.parameters
+  );
+
+  let recipientParam = new ethereum.EventParam(
+    'recipient',
+    ethereum.Value.fromAddress(recipientUserAccountAddress)
+  );
+
+  let amountParam = new ethereum.EventParam(
+    'amount',
+    ethereum.Value.fromUnsignedBigInt(amountDeposited)
+  );
+
+  let sharesParam = new ethereum.EventParam(
+    'shares',
+    ethereum.Value.fromUnsignedBigInt(sharesMinted)
+  );
+
+  depositEvent.parameters.push(recipientParam);
+  depositEvent.parameters.push(amountParam);
+  depositEvent.parameters.push(sharesParam);
+
+  return depositEvent;
 }

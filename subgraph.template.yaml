@@ -166,6 +166,8 @@ dataSources:
           handler: handleStrategyRemovedFromQueue
         - event: UpdateRewards(address)
           handler: handleUpdateRewards
+        - event: Deposit(indexed address,uint256,uint256)
+          handler: handleDepositEvent
       callHandlers:
         - function: deposit()
           handler: handleDeposit
@@ -251,6 +253,8 @@ dataSources:
           handler: handleStrategyRemovedFromQueue
         - event: UpdateRewards(address)
           handler: handleUpdateRewards
+        - event: Deposit(indexed address,uint256,uint256)
+          handler: handleDepositEvent
       callHandlers:
         - function: deposit()
           handler: handleDeposit
@@ -332,6 +336,8 @@ dataSources:
           handler: handleStrategyRemovedFromQueue
         - event: UpdateRewards(address)
           handler: handleUpdateRewards
+        - event: Deposit(indexed address,uint256,uint256)
+          handler: handleDepositEvent
       callHandlers:
         - function: deposit()
           handler: handleDeposit
@@ -394,6 +400,8 @@ dataSources:
           file: ./abis/CalculationsCurve.json
         - name: CalculationsSushiSwap
           file: ./abis/CalculationsSushiSwap.json
+        - event: Deposit(indexed address,uint256,uint256)
+          handler: handleDepositEvent
       eventHandlers:
         - event: StrategyReported(indexed address,uint256,uint256,uint256,uint256,uint256,uint256,uint256)
           handler: handleStrategyReported_v0_3_0_v0_3_1
@@ -494,6 +502,8 @@ dataSources:
           handler: handleStrategyRemovedFromQueue
         - event: UpdateRewards(address)
           handler: handleUpdateRewards
+        - event: Deposit(indexed address,uint256,uint256)
+          handler: handleDepositEvent
       callHandlers:
         - function: deposit()
           handler: handleDeposit
@@ -575,6 +585,8 @@ dataSources:
           handler: handleStrategyRemovedFromQueue
         - event: UpdateRewards(address)
           handler: handleUpdateRewards
+        - event: Deposit(indexed address,uint256,uint256)
+          handler: handleDepositEvent
       callHandlers:
         - function: deposit()
           handler: handleDeposit
@@ -656,6 +668,8 @@ dataSources:
           handler: handleStrategyRemovedFromQueue
         - event: UpdateRewards(address)
           handler: handleUpdateRewards
+        - event: Deposit(indexed address,uint256,uint256)
+          handler: handleDepositEvent
       callHandlers:
         - function: deposit()
           handler: handleDeposit
@@ -737,6 +751,8 @@ dataSources:
           handler: handleStrategyRemovedFromQueue
         - event: UpdateRewards(address)
           handler: handleUpdateRewards
+        - event: Deposit(indexed address,uint256,uint256)
+          handler: handleDepositEvent
       callHandlers:
         - function: deposit()
           handler: handleDeposit
@@ -816,6 +832,8 @@ templates:
           handler: handleStrategyRemovedFromQueue
         - event: UpdateRewards(address)
           handler: handleUpdateRewards
+        - event: Deposit(indexed address,uint256,uint256)
+          handler: handleDepositEvent
       callHandlers:
         - function: deposit()
           handler: handleDeposit

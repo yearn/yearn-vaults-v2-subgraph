@@ -232,7 +232,7 @@ test('Can perform an initial withdraw from a Vault using a withdraw event', () =
   );
 });
 
-test('Deposit call handlers shouldnt fire if Vault apiVersion >= 0.4.4', () => {
+test('Deposit call handlers shouldnt fire if Vault apiVersion > 0.4.3', () => {
   // setup the environment from scratch
   clearStore();
   createRegistryV1Entity(registry_address);
@@ -271,7 +271,7 @@ test('Deposit call handlers shouldnt fire if Vault apiVersion >= 0.4.4', () => {
   assert.notInStore('Deposit', depositId);
 });
 
-test('Withdraw call handlers shouldnt fire if Vault apiVersion >= 0.4.4', () => {
+test('Withdraw call handlers shouldnt fire if Vault apiVersion > 0.4.3', () => {
   // setup the environment from scratch
   clearStore();
   createRegistryV1Entity(registry_address);

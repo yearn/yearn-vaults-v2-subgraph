@@ -13,8 +13,8 @@ import {
   createMockDepositCall,
   createMockWithdraw1Call,
 } from './util/vaultCalls';
-import { createMockAddStrategyV1Call } from './util/strategyCalls';
 import {
+  createMockAddStrategyV1Event,
   createMockDepositEvent,
   createMockNewVaultEvent,
   createMockWithdrawEvent,
@@ -22,7 +22,8 @@ import {
 import {
   handleDeposit,
   handleWithdrawWithShares,
-  handleAddStrategy,
+  handleAddStrategyV1,
+  handleAddStrategyV2,
   handleWithdrawEvent,
   handleDepositEvent,
 } from '../src/mappings/vaultMappings';
@@ -74,31 +75,6 @@ test('Can create a Vault entity via NewVault event', () => {
     'registry',
     registry_address.toHexString()
   );
-});
-
-test('Can add a strategy to a vault using handleAddStrategyV1 (call)', () => {
-  AddStrategyToUSDCVault_2.mockChainState();
-  let vaultAddress = AddStrategyToUSDCVault_2.VaultAddress;
-  let strategyAddress = AddStrategyToUSDCVault_2.StrategyAddress;
-
-  // from https://etherscan.io/tx/0x3e059ed2652468576e10ea90bc1c3fcf2f125bbdb31c2f9063cb5108c68e1c59#eventlog
-  let debtLimit = '9500';
-  let rateLimit = '2000000000000';
-  let performanceFee = '1000';
-  let mockCall = createMockAddStrategyV1Call(
-    Address.fromString(strategyAddress),
-    Address.fromString(vaultAddress),
-    debtLimit,
-    rateLimit,
-    performanceFee
-  );
-  handleAddStrategy(mockCall);
-
-  let strategy = StrategySchema.load(strategyAddress);
-  assert.assertNotNull(strategy);
-  log.info('[TEST] Strategy built successfully', []);
-
-  assert.fieldEquals('Strategy', strategyAddress, 'vault', vaultAddress);
 });
 
 test('Can perform an initial deposit into a Vault using a deposit1 (call)', () => {
@@ -310,6 +286,45 @@ test('Withdraw call handlers shouldnt fire if Vault apiVersion > 0.4.3', () => {
     .concat('-')
     .concat(defaults.bigInt.toString());
   assert.notInStore('Withdrawal', withdrawlId);
+});
+
+test('Can add a strategy to a vault using handleAddStrategyV1 (event)', () => {
+  // setup the environment from scratch
+  clearStore();
+  createRegistryV1Entity(registry_address);
+  CreateMockUSDCVault_1.mockChainState();
+  AddStrategyToUSDCVault_2.mockChainState();
+  let vaultAddress = AddStrategyToUSDCVault_2.VaultAddress;
+  let strategyAddress = AddStrategyToUSDCVault_2.StrategyAddress;
+
+  // from https://etherscan.io/tx/0x3e059ed2652468576e10ea90bc1c3fcf2f125bbdb31c2f9063cb5108c68e1c59#eventlog
+  let debtLimit = '9500';
+  let rateLimit = '2000000000000';
+  let performanceFee = '1000';
+  let strategyName = 'StrategyGenericLevCompFarm';
+  let mockEvent = createMockAddStrategyV1Event(
+    Address.fromString(strategyAddress),
+    Address.fromString(vaultAddress),
+    debtLimit,
+    rateLimit,
+    performanceFee
+  );
+  handleAddStrategyV1(mockEvent);
+
+  assert.fieldEquals('Strategy', strategyAddress, 'vault', vaultAddress);
+  assert.fieldEquals('Strategy', strategyAddress, 'name', strategyName);
+  assert.fieldEquals(
+    'Strategy',
+    strategyAddress,
+    'performanceFeeBps',
+    performanceFee
+  );
+  assert.fieldEquals('Strategy', strategyAddress, 'debtLimit', debtLimit);
+  assert.fieldEquals('Strategy', strategyAddress, 'rateLimit', rateLimit);
+  assert.fieldEquals('Strategy', strategyAddress, 'minDebtPerHarvest', '0');
+  assert.fieldEquals('Strategy', strategyAddress, 'maxDebtPerHarvest', '0');
+  assert.fieldEquals('Strategy', strategyAddress, 'healthCheck', 'null');
+  assert.fieldEquals('Strategy', strategyAddress, 'doHealthCheck', 'false');
 });
 
 clearStore();

@@ -170,6 +170,12 @@ dataSources:
           handler: handleDepositEvent
         - event: Withdraw(indexed address,uint256,uint256)
           handler: handleWithdrawEvent
+          # V1: StrategyAdded(strategy,debtLimit,rateLimit,performanceFee)
+        - event: StrategyAdded(indexed address,uint256,uint256,uint256)
+          handler: handleStrategyAddedV1
+          # V2: StrategyAdded(strategy,debtRatio,minDebtPerHarvest,maxDebtPerHarvest,performanceFee)
+        - event: StrategyAdded(indexed address,uint256,uint256,uint256,uint256)
+          handler: handleStrategyAddedV2
       callHandlers:
         - function: deposit()
           handler: handleDeposit
@@ -183,12 +189,6 @@ dataSources:
           handler: handleWithdrawWithShares
         - function: withdraw(uint256,address)
           handler: handleWithdrawWithSharesAndRecipient
-        # V1: addStrategy(strategy,debtRatio,rateLimit,performanceFee)
-        - function: addStrategy(address,uint256,uint256,uint256)
-          handler: handleAddStrategy
-        # V2: addStrategy(strategy,debtRatio,minDebtPerHarvest,maxDebtPerHarvest,performanceFee)
-        - function: addStrategy(address,uint256,uint256,uint256,uint256)
-          handler: handleAddStrategyV2
       file: ./src/mappings/yvWBTCVaultMappings.ts
 
 # 5 Custom yvLinkVault From: 12542636 to 12586056
@@ -259,6 +259,12 @@ dataSources:
           handler: handleDepositEvent
         - event: Withdraw(indexed address,uint256,uint256)
           handler: handleWithdrawEvent
+          # V1: StrategyAdded(strategy,debtLimit,rateLimit,performanceFee)
+        - event: StrategyAdded(indexed address,uint256,uint256,uint256)
+          handler: handleStrategyAddedV1
+          # V2: StrategyAdded(strategy,debtRatio,minDebtPerHarvest,maxDebtPerHarvest,performanceFee)
+        - event: StrategyAdded(indexed address,uint256,uint256,uint256,uint256)
+          handler: handleStrategyAddedV2
       callHandlers:
         - function: deposit()
           handler: handleDeposit
@@ -272,12 +278,6 @@ dataSources:
           handler: handleWithdrawWithShares
         - function: withdraw(uint256,address)
           handler: handleWithdrawWithSharesAndRecipient
-        # V1: addStrategy(strategy,debtRatio,rateLimit,performanceFee)
-        - function: addStrategy(address,uint256,uint256,uint256)
-          handler: handleAddStrategy
-        # V2: addStrategy(strategy,debtRatio,minDebtPerHarvest,maxDebtPerHarvest,performanceFee)
-        - function: addStrategy(address,uint256,uint256,uint256,uint256)
-          handler: handleAddStrategyV2
       file: ./src/mappings/yvLinkVaultMappings.ts
 
   # Custom FTM yvWFTMVault From: 16476356 to 18456258
@@ -344,6 +344,12 @@ dataSources:
           handler: handleDepositEvent
         - event: Withdraw(indexed address,uint256,uint256)
           handler: handleWithdrawEvent
+          # V1: StrategyAdded(strategy,debtLimit,rateLimit,performanceFee)
+        - event: StrategyAdded(indexed address,uint256,uint256,uint256)
+          handler: handleStrategyAddedV1
+          # V2: StrategyAdded(strategy,debtRatio,minDebtPerHarvest,maxDebtPerHarvest,performanceFee)
+        - event: StrategyAdded(indexed address,uint256,uint256,uint256,uint256)
+          handler: handleStrategyAddedV2
       callHandlers:
         - function: deposit()
           handler: handleDeposit
@@ -357,12 +363,6 @@ dataSources:
           handler: handleWithdrawWithShares
         - function: withdraw(uint256,address)
           handler: handleWithdrawWithSharesAndRecipient
-        # V1: addStrategy(strategy,debtRatio,rateLimit,performanceFee)
-        - function: addStrategy(address,uint256,uint256,uint256)
-          handler: handleAddStrategy
-        # V2: addStrategy(strategy,debtRatio,minDebtPerHarvest,maxDebtPerHarvest,performanceFee)
-        - function: addStrategy(address,uint256,uint256,uint256,uint256)
-          handler: handleAddStrategyV2
       file: ./src/mappings/ftm/yvFTMVaultMappings.ts
 
   # Custom FTM yvMIMVault From: 18309707 to 18456258
@@ -429,6 +429,12 @@ dataSources:
           handler: handleDepositEvent
         - event: Withdraw(indexed address,uint256,uint256)
           handler: handleWithdrawEvent
+          # V1: StrategyAdded(strategy,debtLimit,rateLimit,performanceFee)
+        - event: StrategyAdded(indexed address,uint256,uint256,uint256)
+          handler: handleStrategyAddedV1
+          # V2: StrategyAdded(strategy,debtRatio,minDebtPerHarvest,maxDebtPerHarvest,performanceFee)
+        - event: StrategyAdded(indexed address,uint256,uint256,uint256,uint256)
+          handler: handleStrategyAddedV2
       callHandlers:
         - function: deposit()
           handler: handleDeposit
@@ -442,12 +448,6 @@ dataSources:
           handler: handleWithdrawWithShares
         - function: withdraw(uint256,address)
           handler: handleWithdrawWithSharesAndRecipient
-        # V1: addStrategy(strategy,debtRatio,rateLimit,performanceFee)
-        - function: addStrategy(address,uint256,uint256,uint256)
-          handler: handleAddStrategy
-        # V2: addStrategy(strategy,debtRatio,minDebtPerHarvest,maxDebtPerHarvest,performanceFee)
-        - function: addStrategy(address,uint256,uint256,uint256,uint256)
-          handler: handleAddStrategyV2
       file: ./src/mappings/ftm/yvMIMVaultMappings.ts
 
   # Custom FTM yvDAIVault From: 16158918 to 18456258
@@ -514,6 +514,12 @@ dataSources:
           handler: handleDepositEvent
         - event: Withdraw(indexed address,uint256,uint256)
           handler: handleWithdrawEvent
+          # V1: StrategyAdded(strategy,debtLimit,rateLimit,performanceFee)
+        - event: StrategyAdded(indexed address,uint256,uint256,uint256)
+          handler: handleStrategyAddedV1
+          # V2: StrategyAdded(strategy,debtRatio,minDebtPerHarvest,maxDebtPerHarvest,performanceFee)
+        - event: StrategyAdded(indexed address,uint256,uint256,uint256,uint256)
+          handler: handleStrategyAddedV2
       callHandlers:
         - function: deposit()
           handler: handleDeposit
@@ -527,12 +533,6 @@ dataSources:
           handler: handleWithdrawWithShares
         - function: withdraw(uint256,address)
           handler: handleWithdrawWithSharesAndRecipient
-        # V1: addStrategy(strategy,debtRatio,rateLimit,performanceFee)
-        - function: addStrategy(address,uint256,uint256,uint256)
-          handler: handleAddStrategy
-        # V2: addStrategy(strategy,debtRatio,minDebtPerHarvest,maxDebtPerHarvest,performanceFee)
-        - function: addStrategy(address,uint256,uint256,uint256,uint256)
-          handler: handleAddStrategyV2
       file: ./src/mappings/ftm/yvDAIVaultMappings.ts
 
   # Custom FTM yvUSDCVault From: 18387308 to 18456258
@@ -599,6 +599,12 @@ dataSources:
           handler: handleDepositEvent
         - event: Withdraw(indexed address,uint256,uint256)
           handler: handleWithdrawEvent
+          # V1: StrategyAdded(strategy,debtLimit,rateLimit,performanceFee)
+        - event: StrategyAdded(indexed address,uint256,uint256,uint256)
+          handler: handleStrategyAddedV1
+          # V2: StrategyAdded(strategy,debtRatio,minDebtPerHarvest,maxDebtPerHarvest,performanceFee)
+        - event: StrategyAdded(indexed address,uint256,uint256,uint256,uint256)
+          handler: handleStrategyAddedV2
       callHandlers:
         - function: deposit()
           handler: handleDeposit
@@ -612,12 +618,6 @@ dataSources:
           handler: handleWithdrawWithShares
         - function: withdraw(uint256,address)
           handler: handleWithdrawWithSharesAndRecipient
-        # V1: addStrategy(strategy,debtRatio,rateLimit,performanceFee)
-        - function: addStrategy(address,uint256,uint256,uint256)
-          handler: handleAddStrategy
-        # V2: addStrategy(strategy,debtRatio,minDebtPerHarvest,maxDebtPerHarvest,performanceFee)
-        - function: addStrategy(address,uint256,uint256,uint256,uint256)
-          handler: handleAddStrategyV2
       file: ./src/mappings/ftm/yvUSDCVaultMappings.ts
 
   # Custom FTM yvYFIVault From: 16844703 to 99999999
@@ -684,6 +684,12 @@ dataSources:
           handler: handleDepositEvent
         - event: Withdraw(indexed address,uint256,uint256)
           handler: handleWithdrawEvent
+          # V1: StrategyAdded(strategy,debtLimit,rateLimit,performanceFee)
+        - event: StrategyAdded(indexed address,uint256,uint256,uint256)
+          handler: handleStrategyAddedV1
+          # V2: StrategyAdded(strategy,debtRatio,minDebtPerHarvest,maxDebtPerHarvest,performanceFee)
+        - event: StrategyAdded(indexed address,uint256,uint256,uint256,uint256)
+          handler: handleStrategyAddedV2
       callHandlers:
         - function: deposit()
           handler: handleDeposit
@@ -697,12 +703,6 @@ dataSources:
           handler: handleWithdrawWithShares
         - function: withdraw(uint256,address)
           handler: handleWithdrawWithSharesAndRecipient
-        # V1: addStrategy(strategy,debtRatio,rateLimit,performanceFee)
-        - function: addStrategy(address,uint256,uint256,uint256)
-          handler: handleAddStrategy
-        # V2: addStrategy(strategy,debtRatio,minDebtPerHarvest,maxDebtPerHarvest,performanceFee)
-        - function: addStrategy(address,uint256,uint256,uint256,uint256)
-          handler: handleAddStrategyV2
       file: ./src/mappings/ftm/yvYFIVaultMappings.ts
 
   # Custom FTM yv2CRVVault From: 16861262 to 99999999
@@ -769,6 +769,12 @@ dataSources:
           handler: handleDepositEvent
         - event: Withdraw(indexed address,uint256,uint256)
           handler: handleWithdrawEvent
+          # V1: StrategyAdded(strategy,debtLimit,rateLimit,performanceFee)
+        - event: StrategyAdded(indexed address,uint256,uint256,uint256)
+          handler: handleStrategyAddedV1
+          # V2: StrategyAdded(strategy,debtRatio,minDebtPerHarvest,maxDebtPerHarvest,performanceFee)
+        - event: StrategyAdded(indexed address,uint256,uint256,uint256,uint256)
+          handler: handleStrategyAddedV2
       callHandlers:
         - function: deposit()
           handler: handleDeposit
@@ -782,12 +788,6 @@ dataSources:
           handler: handleWithdrawWithShares
         - function: withdraw(uint256,address)
           handler: handleWithdrawWithSharesAndRecipient
-        # V1: addStrategy(strategy,debtRatio,rateLimit,performanceFee)
-        - function: addStrategy(address,uint256,uint256,uint256)
-          handler: handleAddStrategy
-        # V2: addStrategy(strategy,debtRatio,minDebtPerHarvest,maxDebtPerHarvest,performanceFee)
-        - function: addStrategy(address,uint256,uint256,uint256,uint256)
-          handler: handleAddStrategyV2
       file: ./src/mappings/ftm/yv2CRVVaultMappings.ts
 
 templates:
@@ -852,6 +852,12 @@ templates:
           handler: handleDepositEvent
         - event: Withdraw(indexed address,uint256,uint256)
           handler: handleWithdrawEvent
+          # V1: StrategyAdded(strategy,debtLimit,rateLimit,performanceFee)
+        - event: StrategyAdded(indexed address,uint256,uint256,uint256)
+          handler: handleStrategyAddedV1
+          # V2: StrategyAdded(strategy,debtRatio,minDebtPerHarvest,maxDebtPerHarvest,performanceFee)
+        - event: StrategyAdded(indexed address,uint256,uint256,uint256,uint256)
+          handler: handleStrategyAddedV2
       callHandlers:
         - function: deposit()
           handler: handleDeposit
@@ -865,13 +871,6 @@ templates:
           handler: handleWithdrawWithShares
         - function: withdraw(uint256,address)
           handler: handleWithdrawWithSharesAndRecipient
-        # V1: addStrategy(strategy,debtRatio,rateLimit,performanceFee)
-        - function: addStrategy(address,uint256,uint256,uint256)
-          handler: handleAddStrategy
-        # V2: addStrategy(strategy,debtRatio,minDebtPerHarvest,maxDebtPerHarvest,performanceFee)
-        - function: addStrategy(address,uint256,uint256,uint256,uint256)
-          handler: handleAddStrategyV2
-
   - name: Strategy
     kind: ethereum/contract
     network: {{network}}

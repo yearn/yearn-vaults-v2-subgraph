@@ -1,8 +1,4 @@
 import {
-  AddStrategy1Call as AddStrategyV2Call,
-  AddStrategyCall as AddStrategyV1Call,
-} from '../../generated/Registry/Vault';
-import {
   BigInt,
   ethereum,
   log,

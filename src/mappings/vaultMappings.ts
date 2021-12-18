@@ -14,6 +14,8 @@ import {
   Withdraw3Call,
   AddStrategyCall as AddStrategyV1Call,
   AddStrategy1Call as AddStrategyV2Call,
+  StrategyAdded as StrategyAddedV1Event,
+  StrategyAdded1 as StrategyAddedV2Event,
   Deposit as DepositEvent,
   Withdraw as WithdrawEvent,
   UpdatePerformanceFee as UpdatePerformanceFeeEvent,
@@ -32,65 +34,45 @@ import {
 } from '../utils/transaction';
 import * as vaultLibrary from '../utils/vault/vault';
 import * as migrationLibrary from '../utils/strategy/strategy-migration';
-import * as featureFlags from '../utils/featureFlags';
 import { shouldSkipDepositCall, shouldSkipWithdrawCall } from './callFilters';
 
-export function handleAddStrategyV2(call: AddStrategyV2Call): void {
-  if (vaultLibrary.isVault(call.to) && vaultLibrary.isVault(call.from)) {
-    log.warning(
-      'AddStrategyV2(...) - TX {} - Call to {} and call from {} are vaults (minimal proxy). Not processing addStrategy tx.',
-      [
-        call.transaction.hash.toHexString(),
-        call.to.toHexString(),
-        call.from.toHexString(),
-      ]
-    );
-    return;
-  }
-  let ethTransaction = getOrCreateTransactionFromCall(
-    call,
-    'AddStrategyV2Call'
+/* This version of the AddStrategy event is used in vaults 0.3.2 and up */
+export function handleAddStrategyV2(event: StrategyAddedV2Event): void {
+  let transaction = getOrCreateTransactionFromEvent(
+    event,
+    'AddStrategyV2Event'
   );
-
   strategyLibrary.createAndGet(
-    ethTransaction.id,
-    call.inputs.strategy,
-    call.to,
-    call.inputs.debtRatio,
+    transaction.id,
+    event.params.strategy,
+    event.address,
+    event.params.debtRatio,
     BIGINT_ZERO,
-    call.inputs.minDebtPerHarvest,
-    call.inputs.maxDebtPerHarvest,
-    call.inputs.performanceFee,
+    event.params.minDebtPerHarvest,
+    event.params.maxDebtPerHarvest,
+    event.params.performanceFee,
     null,
-    ethTransaction
+    transaction
   );
 }
 
-export function handleAddStrategy(call: AddStrategyV1Call): void {
-  if (vaultLibrary.isVault(call.to) && vaultLibrary.isVault(call.from)) {
-    log.warning(
-      'AddStrategy(...) - TX {} - Call to {} and call from {} are vaults (minimal proxy). Not processing addStrategy tx.',
-      [
-        call.transaction.hash.toHexString(),
-        call.to.toHexString(),
-        call.from.toHexString(),
-      ]
-    );
-    return;
-  }
-  let ethTransaction = getOrCreateTransactionFromCall(call, 'AddStrategyCall');
-
+/* This version of the AddStrategy event was used in vaults from 0.1.0 up to and including 0.3.1 */
+export function handleAddStrategyV1(event: StrategyAddedV1Event): void {
+  let transaction = getOrCreateTransactionFromEvent(
+    event,
+    'AddStrategyV1Event'
+  );
   strategyLibrary.createAndGet(
-    ethTransaction.id,
-    call.inputs._strategy,
-    call.to,
-    call.inputs._debtLimit,
-    call.inputs._rateLimit,
+    transaction.id,
+    event.params.strategy,
+    event.address,
+    event.params.debtLimit,
+    event.params.rateLimit,
     BIGINT_ZERO,
     BIGINT_ZERO,
-    call.inputs._performanceFee,
+    event.params.performanceFee,
     null,
-    ethTransaction
+    transaction
   );
 }
 

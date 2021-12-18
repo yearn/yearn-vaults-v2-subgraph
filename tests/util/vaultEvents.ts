@@ -4,6 +4,8 @@ import {
   StrategyReported1 as StrategyReportedEvent,
   Deposit as DepositEvent,
   Withdraw as WithdrawEvent,
+  StrategyAdded as StrategyAddedV1Event,
+  StrategyAdded1 as StrategyAddedV2Event,
 } from '../../generated/Registry/Vault';
 import {
   BigInt,
@@ -14,6 +16,7 @@ import {
   ByteArray,
 } from '@graphprotocol/graph-ts';
 import { newMockEvent } from 'matchstick-as';
+import { defaults } from '../default';
 
 export function createMockNewVaultEvent(
   token: Address, // @ts-ignore
@@ -218,4 +221,113 @@ export function createMockWithdrawEvent(
   withdrawEvent.parameters.push(sharesParam);
 
   return withdrawEvent;
+}
+
+// https://github.com/yearn/yearn-vaults/blob/c59c441cd63dc8004f130a33a66ead7de8819cce/contracts/Vault.vy#L465
+export function createMockAddStrategyV1Event(
+  strategy: Address,
+  vaultAddress: Address,
+  debtLimit: string,
+  rateLimit: string,
+  performanceFee: string
+): StrategyAddedV1Event {
+  let mockTransaction = new ethereum.Transaction(
+    defaults.address,
+    defaults.bigInt,
+    defaults.address,
+    vaultAddress,
+    defaults.bigInt,
+    defaults.bigInt,
+    defaults.bigInt,
+    defaults.addressBytes
+  );
+
+  let strategyParam = new ethereum.EventParam(
+    'strategy',
+    ethereum.Value.fromAddress(strategy)
+  );
+  let debtLimitParam = new ethereum.EventParam(
+    'debtLimit',
+    ethereum.Value.fromUnsignedBigInt(BigInt.fromString(debtLimit))
+  );
+  let rateLimitParam = new ethereum.EventParam(
+    'rateLimit',
+    ethereum.Value.fromUnsignedBigInt(BigInt.fromString(rateLimit))
+  );
+  let performanceFeeParam = new ethereum.EventParam(
+    'performanceFee',
+    ethereum.Value.fromUnsignedBigInt(BigInt.fromString(performanceFee))
+  );
+
+  let addStrategyV1Event = new StrategyAddedV1Event(
+    vaultAddress,
+    defaults.bigInt,
+    defaults.bigInt,
+    defaults.string,
+    defaults.block,
+    mockTransaction,
+    [strategyParam, debtLimitParam, rateLimitParam, performanceFeeParam]
+  );
+
+  return addStrategyV1Event;
+}
+
+// https://github.com/yearn/yearn-vaults/blob/e592277b1d8f0a56b68f39f9f2551a80ec343266/contracts/Vault.vy#L1239
+export function createMockAddStrategyV2Event(
+  strategy: string,
+  vaultAddress: string,
+  debtRatio: string,
+  minDebtPerHarvest: string,
+  maxDebtPerHarvest: string,
+  performanceFee: string
+): StrategyAddedV2Event {
+  let mockTransaction = new ethereum.Transaction(
+    defaults.address,
+    defaults.bigInt,
+    defaults.address,
+    Address.fromString(vaultAddress),
+    defaults.bigInt,
+    defaults.bigInt,
+    defaults.bigInt,
+    defaults.addressBytes
+  );
+
+  let strategyParam = new ethereum.EventParam(
+    'strategy',
+    ethereum.Value.fromAddress(Address.fromString(strategy))
+  );
+  let debtRatioParam = new ethereum.EventParam(
+    'debtRatio',
+    ethereum.Value.fromUnsignedBigInt(BigInt.fromString(debtRatio))
+  );
+  let minDebtPerHarvestParam = new ethereum.EventParam(
+    'minDebtPerHarvest',
+    ethereum.Value.fromUnsignedBigInt(BigInt.fromString(minDebtPerHarvest))
+  );
+  let maxDebtPerHarvestParam = new ethereum.EventParam(
+    'maxDebtPerHarvest',
+    ethereum.Value.fromUnsignedBigInt(BigInt.fromString(maxDebtPerHarvest))
+  );
+  let performanceFeeParam = new ethereum.EventParam(
+    'performanceFee',
+    ethereum.Value.fromUnsignedBigInt(BigInt.fromString(performanceFee))
+  );
+
+  let addStrategyV2Event = new StrategyAddedV2Event(
+    Address.fromString(vaultAddress),
+    defaults.bigInt,
+    defaults.bigInt,
+    defaults.string,
+    defaults.block,
+    mockTransaction,
+    [
+      strategyParam,
+      debtRatioParam,
+      minDebtPerHarvestParam,
+      maxDebtPerHarvestParam,
+      performanceFeeParam,
+    ]
+  );
+
+  return addStrategyV2Event;
 }

@@ -32,6 +32,8 @@ import {
 } from '../utils/transaction';
 import * as vaultLibrary from '../utils/vault/vault';
 import * as migrationLibrary from '../utils/strategy/strategy-migration';
+import * as featureFlags from '../utils/featureFlags';
+import { shouldSkipDepositCall, shouldSkipWithdrawCall } from './callFilters';
 
 export function handleAddStrategyV2(call: AddStrategyV2Call): void {
   if (vaultLibrary.isVault(call.to) && vaultLibrary.isVault(call.from)) {
@@ -257,17 +259,10 @@ export function handleDepositEvent(event: DepositEvent): void {
 export function handleDeposit(call: DepositCall): void {
   log.debug('[Vault mappings] Handle deposit', []);
 
-  if (vaultLibrary.isVault(call.to) && vaultLibrary.isVault(call.from)) {
-    log.warning(
-      'Deposit () - TX {} - Call to {} and call from {} are vaults (minimal proxy). Not processing deposit tx.',
-      [
-        call.transaction.hash.toHexString(),
-        call.to.toHexString(),
-        call.from.toHexString(),
-      ]
-    );
+  if (shouldSkipDepositCall(call.to, call.from, call.transaction.hash)) {
     return;
   }
+
   let transaction = getOrCreateTransactionFromCall(call, 'vault.deposit()');
   let sharesMinted = call.outputs.value0;
   let amount = vaultLibrary.calculateAmountDeposited(call.to, sharesMinted);
@@ -288,17 +283,10 @@ export function handleDeposit(call: DepositCall): void {
 
 export function handleDepositWithAmount(call: Deposit1Call): void {
   log.debug('[Vault mappings] Handle deposit with amount', []);
-  if (vaultLibrary.isVault(call.to) && vaultLibrary.isVault(call.from)) {
-    log.warning(
-      'Deposit (amount) - TX {} - Call to {} and call from {} are vaults (minimal proxy). Not processing deposit tx.',
-      [
-        call.transaction.hash.toHexString(),
-        call.to.toHexString(),
-        call.from.toHexString(),
-      ]
-    );
+  if (shouldSkipDepositCall(call.to, call.from, call.transaction.hash)) {
     return;
   }
+
   let transaction = getOrCreateTransactionFromCall(call, 'vault.deposit(uint)');
   let sharesMinted = call.outputs.value0;
 
@@ -321,17 +309,10 @@ export function handleDepositWithAmount(call: Deposit1Call): void {
 
 export function handleDepositWithAmountAndRecipient(call: Deposit2Call): void {
   log.debug('[Vault mappings] Handle deposit with amount and recipient', []);
-  if (vaultLibrary.isVault(call.to) && vaultLibrary.isVault(call.from)) {
-    log.warning(
-      'Deposit (amount,recipient) - TX {} - Call to {} and call from {} are vaults (minimal proxy). Not processing deposit tx.',
-      [
-        call.transaction.hash.toHexString(),
-        call.to.toHexString(),
-        call.from.toHexString(),
-      ]
-    );
+  if (shouldSkipDepositCall(call.to, call.from, call.transaction.hash)) {
     return;
   }
+
   let transaction = getOrCreateTransactionFromCall(
     call,
     'vault.deposit(uint,address)'
@@ -402,24 +383,16 @@ export function handleWithdraw(call: WithdrawCall): void {
   log.info('[Vault mappings] Handle withdraw. TX hash: {}', [
     call.transaction.hash.toHexString(),
   ]);
-  if (vaultLibrary.isVault(call.to) && vaultLibrary.isVault(call.from)) {
-    log.warning(
-      'Withdraw (shares) - TX {} - Call to {} and call from {} are vaults (minimal proxy). Not processing withdraw tx.',
-      [
-        call.transaction.hash.toHexString(),
-        call.to.toHexString(),
-        call.from.toHexString(),
-      ]
-    );
+  if (shouldSkipWithdrawCall(call.to, call.from, call.transaction.hash)) {
     return;
   }
+
   let transaction = getOrCreateTransactionFromCall(call, 'vault.withdraw()');
   log.info('[Vault mappings] Handle withdraw(): Vault address {}', [
     call.to.toHexString(),
   ]);
 
   let vaultContract = VaultContract.bind(call.to);
-
   let withdrawnAmount = call.outputs.value0;
   let totalAssets = vaultContract.totalAssets();
   let totalSupply = vaultContract.totalSupply();
@@ -441,17 +414,10 @@ export function handleWithdrawWithShares(call: Withdraw1Call): void {
   log.info('[Vault mappings] Handle withdraw with shares. TX hash: {}', [
     call.transaction.hash.toHexString(),
   ]);
-  if (vaultLibrary.isVault(call.to) && vaultLibrary.isVault(call.from)) {
-    log.warning(
-      'Withdraw (shares) - TX {} - Call to {} and call from {} are vaults (minimal proxy). Not processing withdraw tx.',
-      [
-        call.transaction.hash.toHexString(),
-        call.to.toHexString(),
-        call.from.toHexString(),
-      ]
-    );
+  if (shouldSkipWithdrawCall(call.to, call.from, call.transaction.hash)) {
     return;
   }
+
   let transaction = getOrCreateTransactionFromCall(
     call,
     'vault.withdraw(uint256)'
@@ -477,18 +443,10 @@ export function handleWithdrawWithSharesAndRecipient(
     '[Vault mappings] Handle withdraw with shares and recipient. TX hash: {}',
     [call.transaction.hash.toHexString()]
   );
-  if (vaultLibrary.isVault(call.to) && vaultLibrary.isVault(call.from)) {
-    log.warning(
-      'Withdraw (shares,recipient) - TX {} - Call to {} and call from {} are vaults (minimal proxy). Not processing withdraw tx.',
-      [
-        call.transaction.hash.toHexString(),
-        call.to.toHexString(),
-        call.from.toHexString(),
-        call.inputs._recipient.toHexString(),
-      ]
-    );
+  if (shouldSkipWithdrawCall(call.to, call.from, call.transaction.hash)) {
     return;
   }
+
   let transaction = getOrCreateTransactionFromCall(
     call,
     'vault.withdraw(uint256,address)'
@@ -529,18 +487,10 @@ export function handleWithdrawWithSharesAndRecipientAndMaxLoss(
     '[Vault mappings] Handle withdraw with shares, recipient and max loss. TX hash: {}',
     [call.transaction.hash.toHexString()]
   );
-  if (vaultLibrary.isVault(call.to) && vaultLibrary.isVault(call.from)) {
-    log.warning(
-      'Withdraw (shares,recipient,maxLoss) - TX {} - Call to {} and call from {} are vaults (minimal proxy). Not processing withdraw tx.',
-      [
-        call.transaction.hash.toHexString(),
-        call.to.toHexString(),
-        call.from.toHexString(),
-        call.inputs.recipient.toHexString(),
-      ]
-    );
+  if (shouldSkipWithdrawCall(call.to, call.from, call.transaction.hash)) {
     return;
   }
+
   let transaction = getOrCreateTransactionFromCall(
     call,
     'vault.withdraw(uint256,address,uint256)'

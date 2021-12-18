@@ -38,6 +38,8 @@ import {
 } from '../generated/schema';
 import { validateDepositStateTransition } from './assertations/vaultDeposit';
 import { validateWithdrawalStateTransition } from './assertations/vaultWithdraw';
+import { createMockedFunction } from 'matchstick-as';
+import { defaults } from './default';
 
 let registry_address = Address.fromString(
   '0xa0c1a2ea0a861a967d9d0ffe2ae4012c2e053804'
@@ -228,6 +230,86 @@ test('Can perform an initial withdraw from a Vault using a withdraw event', () =
     amount,
     pricePerShare.toString()
   );
+});
+
+test('Deposit call handlers shouldnt fire if Vault apiVersion >= 0.4.4', () => {
+  // setup the environment from scratch
+  clearStore();
+  createRegistryV1Entity(registry_address);
+  CreateMockUSDCVault_1.mockChainState();
+  AddStrategyToUSDCVault_2.mockChainState();
+  DepositToVaultWithSpecAmount_3.mockChainState();
+  let vaultAddress = DepositToVaultWithSpecAmount_3.VaultAddress;
+  // we need to override the Fixture's apiVersion to 0.4.4
+  createMockedFunction(
+    Address.fromString(vaultAddress),
+    'apiVersion',
+    'apiVersion():(string)' // @ts-ignore
+  ).returns([ethereum.Value.fromString('0.4.4')]);
+
+  let depositor = DepositToVaultWithSpecAmount_3.DepositorAddress;
+  let amount = '79056085';
+  let txnHash =
+    '0xc1c33bd1a42e6c57134275be180376ef79d4e3b5a09162640ea3d01fb96e8ce6';
+
+  let mockCall = createMockDepositCall(
+    Bytes.fromByteArray(ByteArray.fromHexString(txnHash)),
+    Address.fromString(vaultAddress),
+    Address.fromString(depositor),
+    BigInt.fromString(amount)
+  );
+  handleDeposit(mockCall);
+
+  let transactionHashId = txnHash
+    .concat('-')
+    .concat(defaults.bigInt.toString());
+  let depositId = depositor
+    .concat('-')
+    .concat(transactionHashId)
+    .concat('-')
+    .concat(defaults.bigInt.toString());
+  assert.notInStore('Deposit', depositId);
+});
+
+test('Withdraw call handlers shouldnt fire if Vault apiVersion >= 0.4.4', () => {
+  // setup the environment from scratch
+  clearStore();
+  createRegistryV1Entity(registry_address);
+  CreateMockUSDCVault_1.mockChainState();
+  AddStrategyToUSDCVault_2.mockChainState();
+  DepositToVaultWithSpecAmount_3.mockChainState();
+  WithdrawFromVaultWithSpecAmount_4.mockChainState();
+  let vaultAddress = WithdrawFromVaultWithSpecAmount_4.VaultAddress;
+  // we need to override the Fixture's apiVersion to 0.4.4
+  createMockedFunction(
+    Address.fromString(vaultAddress),
+    'apiVersion',
+    'apiVersion():(string)' // @ts-ignore
+  ).returns([ethereum.Value.fromString('0.4.4')]);
+
+  let depositor = WithdrawFromVaultWithSpecAmount_4.DepositorAddress;
+  let amount = '79056085';
+  let txnHash =
+    '0xfbe5fe8f992480569f67f96dc35af74dfd38b0c20cae2e7cd9d949d9629e997b';
+
+  let mockCall = createMockWithdraw1Call(
+    Bytes.fromByteArray(ByteArray.fromHexString(txnHash)),
+    Address.fromString(vaultAddress),
+    Address.fromString(depositor),
+    BigInt.fromString(amount),
+    BigInt.fromString(amount)
+  );
+  handleWithdrawWithShares(mockCall);
+
+  let transactionHashId = txnHash
+    .concat('-')
+    .concat(defaults.bigInt.toString());
+  let withdrawlId = depositor
+    .concat('-')
+    .concat(transactionHashId)
+    .concat('-')
+    .concat(defaults.bigInt.toString());
+  assert.notInStore('Withdrawal', withdrawlId);
 });
 
 clearStore();

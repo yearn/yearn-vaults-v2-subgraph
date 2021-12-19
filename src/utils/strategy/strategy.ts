@@ -56,7 +56,6 @@ export function createAndGet(
     strategy.minDebtPerHarvest = minDebtPerHarvest;
     strategy.maxDebtPerHarvest = maxDebtPerHarvest;
     strategy.performanceFeeBps = performanceFee;
-    // not implemented by mappings?
     strategy.clonedFrom = clonedFrom ? clonedFrom.id : null;
 
     let tryHealthCheck = strategyContract.try_healthCheck();

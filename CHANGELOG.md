@@ -6,8 +6,8 @@ All notable changes to the subgraph will be documented in this file.
 
 ### Added
 
-- Vault Deposit event support
-- Vault Withdraw event support
+- Vault Deposit event support for vaults v0.4.4+
+- Vault Withdraw event support for vaults v0.4.4+
 
 ### Changed
 

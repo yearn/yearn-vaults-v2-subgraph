@@ -34,10 +34,13 @@ import {
 } from '../utils/transaction';
 import * as vaultLibrary from '../utils/vault/vault';
 import * as migrationLibrary from '../utils/strategy/strategy-migration';
-import { shouldSkipDepositCall, shouldSkipWithdrawCall } from './callFilters';
+import {
+  shouldSkipDepositCall,
+  shouldSkipWithdrawCall,
+} from './mapUtils/callFilters';
 
 /* This version of the AddStrategy event is used in vaults 0.3.2 and up */
-export function handleAddStrategyV2(event: StrategyAddedV2Event): void {
+export function handleStrategyAddedV2(event: StrategyAddedV2Event): void {
   let transaction = getOrCreateTransactionFromEvent(
     event,
     'AddStrategyV2Event'
@@ -57,7 +60,7 @@ export function handleAddStrategyV2(event: StrategyAddedV2Event): void {
 }
 
 /* This version of the AddStrategy event was used in vaults from 0.1.0 up to and including 0.3.1 */
-export function handleAddStrategyV1(event: StrategyAddedV1Event): void {
+export function handleStrategyAddedV1(event: StrategyAddedV1Event): void {
   let transaction = getOrCreateTransactionFromEvent(
     event,
     'AddStrategyV1Event'

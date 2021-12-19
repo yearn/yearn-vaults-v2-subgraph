@@ -100,10 +100,9 @@ dataSources:
           handler: handleUpdatePerformanceFee
         - event: UpdateManagementFee(uint256)
           handler: handleUpdateManagementFee
-      callHandlers:
-        # V2: addStrategy(strategy,debtRatio,minDebtPerHarvest,maxDebtPerHarvest,performanceFee)
-        - function: addStrategy(address,uint256,uint256,uint256,uint256)
-          handler: handleAddStrategyV2
+          # V2: StrategyAdded(strategy,debtRatio,minDebtPerHarvest,maxDebtPerHarvest,performanceFee)
+        - event: StrategyAdded(indexed address,uint256,uint256,uint256,uint256)
+          handler: handleStrategyAddedV2
       file: ./src/mappings/curveSETHVaultMappings.ts
 
 # 4 Custom yvWBTCVault From: 12185982 to 12341475

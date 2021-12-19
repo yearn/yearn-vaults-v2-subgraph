@@ -22,8 +22,8 @@ import {
 import {
   handleDeposit,
   handleWithdrawWithShares,
-  handleAddStrategyV1,
-  handleAddStrategyV2,
+  handleStrategyAddedV1,
+  handleStrategyAddedV2,
   handleWithdrawEvent,
   handleDepositEvent,
 } from '../src/mappings/vaultMappings';
@@ -309,7 +309,7 @@ test('Can add a strategy to a vault using handleAddStrategyV1 (event)', () => {
     rateLimit,
     performanceFee
   );
-  handleAddStrategyV1(mockEvent);
+  handleStrategyAddedV1(mockEvent);
 
   assert.fieldEquals('Strategy', strategyAddress, 'vault', vaultAddress);
   assert.fieldEquals('Strategy', strategyAddress, 'name', strategyName);

@@ -137,7 +137,7 @@ export function handleStrategyReported(event: StrategyReportedEvent): void {
     'StrategyReportedEvent'
   );
 
-  strategyLibrary.createReport(
+  let strategyReport = strategyLibrary.createReport(
     ethTransaction,
     event.params.strategy.toHexString(),
     event.params.gain,

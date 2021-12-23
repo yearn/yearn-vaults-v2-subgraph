@@ -47,6 +47,9 @@ export function getOrCreate(
   }
 
   let isFeeToStrategy = false;
+  // todo: check vault contract to see if this strategy exists.
+  // otherwise, income sent to another strategy will be counted as income (delegated strategies)
+
   let strategy = Strategy.load(toAccount.id);
   if (strategy !== null) {
     isFeeToStrategy = true;

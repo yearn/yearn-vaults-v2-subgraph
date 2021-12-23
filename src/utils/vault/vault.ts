@@ -246,17 +246,6 @@ export function deposit(
       totalAssets
     );
   }
-
-  updateVaultDayData(
-    vault,
-    vaultContract.token(),
-    timestamp,
-    pricePerShare,
-    depositedAmount,
-    BIGINT_ZERO,
-    vaultUpdate.returnsGenerated,
-    vaultContract.decimals()
-  );
 }
 
 /* Calculates the amount of tokens deposited via totalAssets/totalSupply arithmetic. */
@@ -390,7 +379,7 @@ export function withdraw(
     let latestVaultUpdate = VaultUpdate.load(vault.latestUpdate!);
     // This scenario where latestVaultUpdate === null shouldn't happen. One vault update should have created when user deposited the tokens.
     if (latestVaultUpdate !== null) {
-      vaultUpdateLibrary.withdraw(
+      let vaultUpdate = vaultUpdateLibrary.withdraw(
         vault,
         latestVaultUpdate as VaultUpdate,
         pricePerShare,
@@ -399,17 +388,6 @@ export function withdraw(
         transaction,
         balancePosition,
         getTotalAssets(vaultContract)
-      );
-
-      updateVaultDayData(
-        vault,
-        vaultContract.token(),
-        timestamp,
-        pricePerShare,
-        BIGINT_ZERO,
-        withdrawnAmount,
-        latestVaultUpdate.returnsGenerated,
-        vaultContract.decimals()
       );
     }
   } else {

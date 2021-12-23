@@ -1,4 +1,9 @@
 import { assert } from 'matchstick-as/assembly/index';
+import {
+  getDayIDFromIndex,
+  getDayIndexFromTimestamp,
+} from '../../src/utils/vault/vault-day-data';
+import { defaults } from '../default';
 
 /* 
 This function is used to verify subgraph state transitions that are triggered by withdrawals.
@@ -110,5 +115,24 @@ export function validateWithdrawalStateTransition(
     withdrawlId,
     'sharesBurnt',
     expectedSharesBurned
+  );
+
+  // Verify VaultDayData
+  let dayId = getDayIndexFromTimestamp(defaults.bigInt);
+  let vaultDayId = getDayIDFromIndex(vault, dayId);
+  assert.fieldEquals('VaultDayData', vaultDayId, 'id', vaultDayId);
+  assert.fieldEquals('VaultDayData', vaultDayId, 'totalReturnsGenerated', '0');
+  assert.fieldEquals('VaultDayData', vaultDayId, 'dayReturnsGenerated', '0');
+  assert.fieldEquals(
+    'VaultDayData',
+    vaultDayId,
+    'withdrawn',
+    expectedSharesBurned.toString()
+  );
+  assert.fieldEquals(
+    'VaultDayData',
+    vaultDayId,
+    'pricePerShare',
+    expectedPricePerShare.toString()
   );
 }

@@ -23,3 +23,5 @@ All notable changes to the subgraph will be documented in this file.
   - Added VaultUpdate.healthCheck field
 
 ### Fixed
+
+- Fixed an issue where VaultDayData wouldn't populate its accretive fields using the previous day's data if there had been no VaultUpdates within the previous 24 hours.

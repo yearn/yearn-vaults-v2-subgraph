@@ -1,11 +1,13 @@
 import { Address, BigInt, log } from '@graphprotocol/graph-ts';
 import {
   HealthCheck,
+  Token,
   Transaction,
   Vault,
   VaultUpdate,
 } from '../../../generated/schema';
 import { BIGINT_ZERO } from '../constants';
+import { updateVaultDayData } from './vault-day-data';
 
 export function buildIdFromVaultTxHashAndIndex(
   vault: string,
@@ -86,6 +88,8 @@ function createVaultUpdate(
   // todo: balanceTokensInvested
   vault.sharesSupply = vault.sharesSupply.plus(sharesMinted).minus(sharesBurnt);
   vault.save();
+
+  updateVaultDayData(transaction, vault, vaultUpdate);
 
   return vaultUpdate;
 }

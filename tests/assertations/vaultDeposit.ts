@@ -162,12 +162,22 @@ export function validateDepositStateTransition(
   assert.fieldEquals(
     'VaultUpdate',
     vaultUpdateId,
-    'pricePerShare',
+    'currentPricePerShare',
     expectedPricePerShare
   );
   assert.fieldEquals('VaultUpdate', vaultUpdateId, 'totalFees', '0');
-  assert.fieldEquals('VaultUpdate', vaultUpdateId, 'managementFees', '0');
-  assert.fieldEquals('VaultUpdate', vaultUpdateId, 'performanceFees', '0');
+  assert.fieldEquals(
+    'VaultUpdate',
+    vaultUpdateId,
+    'currentManagementFee',
+    '200'
+  );
+  assert.fieldEquals(
+    'VaultUpdate',
+    vaultUpdateId,
+    'currentPerformanceFee',
+    '1000'
+  );
   assert.fieldEquals('VaultUpdate', vaultUpdateId, 'returnsGenerated', '0');
 
   assert.fieldEquals('Vault', vault, 'latestUpdate', vaultUpdateId);

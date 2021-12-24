@@ -202,7 +202,6 @@ export function deposit(
   );
   let vaultContract = VaultContract.bind(vaultAddress);
   let account = accountLibrary.getOrCreate(receiver);
-  let pricePerShare = vaultContract.pricePerShare();
   let vault = getOrCreate(vaultAddress, transaction, DO_CREATE_VAULT_TEMPLATE);
 
   accountVaultPositionLibrary.deposit(
@@ -231,7 +230,6 @@ export function deposit(
       transaction,
       depositedAmount,
       sharesMinted,
-      pricePerShare,
       balancePosition,
       totalAssets
     );
@@ -241,7 +239,6 @@ export function deposit(
       transaction,
       depositedAmount,
       sharesMinted,
-      pricePerShare,
       balancePosition,
       totalAssets
     );
@@ -286,7 +283,6 @@ export function withdraw(
   timestamp: BigInt
 ): void {
   let vaultContract = VaultContract.bind(vaultAddress);
-  let pricePerShare = vaultContract.pricePerShare();
   let account = accountLibrary.getOrCreate(from);
   let balancePosition = getBalancePosition(vaultContract);
   let vault = getOrCreate(vaultAddress, transaction, DO_CREATE_VAULT_TEMPLATE);
@@ -381,8 +377,6 @@ export function withdraw(
     if (latestVaultUpdate !== null) {
       let vaultUpdate = vaultUpdateLibrary.withdraw(
         vault,
-        latestVaultUpdate as VaultUpdate,
-        pricePerShare,
         withdrawnAmount,
         sharesBurnt,
         transaction,
@@ -439,8 +433,7 @@ export function transfer(
 export function strategyReported(
   transaction: Transaction,
   vaultContract: VaultContract,
-  vaultAddress: Address,
-  pricePerShare: BigInt
+  vaultAddress: Address
 ): void {
   log.info('[Vault] Strategy reported for vault {} at TX ', [
     vaultAddress.toHexString(),
@@ -455,11 +448,14 @@ export function strategyReported(
     if (latestVaultUpdate !== null) {
       vaultUpdateLibrary.strategyReported(
         vault,
-        latestVaultUpdate as VaultUpdate,
         transaction,
-        pricePerShare,
         balancePosition,
         getTotalAssets(vaultContract)
+      );
+    } else {
+      log.critical(
+        '[Vault] Strategy reporting despite no previous Vault updates: {}',
+        [transaction.id.toString()]
       );
     }
   }
@@ -478,21 +474,14 @@ export function performanceFeeUpdated(
       performanceFee.toString(),
     ]);
 
-    if (vault.latestUpdate !== null) {
-      let latestVaultUpdate = VaultUpdate.load(vault.latestUpdate!);
-
-      if (latestVaultUpdate !== null) {
-        let vaultUpdate = vaultUpdateLibrary.performanceFeeUpdated(
-          vault as Vault,
-          ethTransaction,
-          latestVaultUpdate as VaultUpdate,
-          getBalancePosition(vaultContract),
-          performanceFee,
-          getTotalAssets(vaultContract)
-        ) as VaultUpdate;
-        vault.latestUpdate = vaultUpdate.id;
-      }
-    }
+    let vaultUpdate = vaultUpdateLibrary.performanceFeeUpdated(
+      vault as Vault,
+      ethTransaction,
+      getBalancePosition(vaultContract),
+      performanceFee,
+      getTotalAssets(vaultContract)
+    ) as VaultUpdate;
+    vault.latestUpdate = vaultUpdate.id;
 
     vault.performanceFeeBps = performanceFee.toI32();
     vault.save();
@@ -517,21 +506,14 @@ export function managementFeeUpdated(
       managementFee.toString(),
     ]);
 
-    if (vault.latestUpdate !== null) {
-      let latestVaultUpdate = VaultUpdate.load(vault.latestUpdate!);
-
-      if (latestVaultUpdate !== null) {
-        let vaultUpdate = vaultUpdateLibrary.managementFeeUpdated(
-          vault as Vault,
-          ethTransaction,
-          latestVaultUpdate as VaultUpdate,
-          getBalancePosition(vaultContract),
-          managementFee,
-          getTotalAssets(vaultContract)
-        ) as VaultUpdate;
-        vault.latestUpdate = vaultUpdate.id;
-      }
-    }
+    let vaultUpdate = vaultUpdateLibrary.managementFeeUpdated(
+      vault as Vault,
+      ethTransaction,
+      getBalancePosition(vaultContract),
+      managementFee,
+      getTotalAssets(vaultContract)
+    ) as VaultUpdate;
+    vault.latestUpdate = vaultUpdate.id;
 
     vault.managementFeeBps = managementFee.toI32();
     vault.save();
@@ -586,26 +568,14 @@ export function handleUpdateRewards(
       rewards.toHexString(),
     ]);
 
-    if (vault.latestUpdate) {
-      let latestVaultUpdate = VaultUpdate.load(vault.latestUpdate as string);
-
-      if (latestVaultUpdate !== null) {
-        log.info('Vault latest update: {}', [vault.latestUpdate as string]);
-        log.info('pricePerShare: {}', [
-          latestVaultUpdate.pricePerShare.toString(),
-        ]);
-        let vaultUpdate = vaultUpdateLibrary.rewardsUpdated(
-          vault as Vault,
-          ethTransaction,
-          latestVaultUpdate as VaultUpdate,
-          getBalancePosition(vaultContract),
-          getTotalAssets(vaultContract),
-          rewards
-        ) as VaultUpdate;
-        vault.latestUpdate = vaultUpdate.id;
-      }
-    }
-
+    let vaultUpdate = vaultUpdateLibrary.rewardsUpdated(
+      vault as Vault,
+      ethTransaction,
+      getBalancePosition(vaultContract),
+      getTotalAssets(vaultContract),
+      rewards
+    ) as VaultUpdate;
+    vault.latestUpdate = vaultUpdate.id;
     vault.rewards = rewards;
     vault.save();
   } else {

@@ -152,8 +152,7 @@ export function handleStrategyReported_v0_3_0_v0_3_1(
     vaultLibrary.strategyReported(
       ethTransaction,
       vaultContract,
-      vaultContractAddress,
-      vaultContract.pricePerShare()
+      vaultContractAddress
     );
   }
 }
@@ -204,8 +203,7 @@ export function handleStrategyReported(event: StrategyReportedEvent): void {
     vaultLibrary.strategyReported(
       ethTransaction,
       vaultContract,
-      vaultContractAddress,
-      vaultContract.pricePerShare()
+      vaultContractAddress
     );
   }
 }

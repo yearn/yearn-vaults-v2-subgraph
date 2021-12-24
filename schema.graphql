@@ -195,19 +195,20 @@ type VaultUpdate @entity {
 
   ### PERFORMANCE
 
-  "Current price per full share"
-  pricePerShare: BigInt!
-
   "Returns generated in Tokens"
   returnsGenerated: BigInt!
   "Total fees in Shares" # in this VaultUpdate
   totalFees: BigInt!
-  "Management fees in Shares"
-  managementFees: BigInt!
-  "Performance fees in Shares"
-  performanceFees: BigInt!
-  "The address where management fees are paid to"
-  rewards: Bytes
+
+  ### VAULT STATE
+  "Price per full share at the time of the update. Denominated in want tokens."
+  currentPricePerShare: BigInt!
+  "Management fee at time of update, in basis points."
+  currentManagementFee: BigInt!
+  "Performance fee at time of update, in basis points."
+  currentPerformanceFee: BigInt!
+  "Rewards address at time of update."
+  currentRewards: Bytes!
 }
 
 type HealthCheck @entity {

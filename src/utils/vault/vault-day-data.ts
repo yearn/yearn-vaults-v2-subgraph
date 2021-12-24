@@ -24,7 +24,7 @@ export function updateVaultDayData(
     vaultDayData = new VaultDayData(vaultDayID);
     vaultDayData.timestamp = getTimeInMillis(getDayStartTimestamp(timestamp));
     vaultDayData.vault = vault.id;
-    vaultDayData.pricePerShare = vaultUpdate.pricePerShare;
+    vaultDayData.pricePerShare = vaultUpdate.currentPricePerShare;
     vaultDayData.deposited = BIGINT_ZERO;
     vaultDayData.withdrawn = BIGINT_ZERO;
     vaultDayData.totalReturnsGenerated = BIGINT_ZERO;
@@ -35,7 +35,7 @@ export function updateVaultDayData(
   let usdcPrice = usdcPricePerToken(Address.fromString(vault.token));
   vaultDayData.tokenPriceUSDC = usdcPrice;
 
-  vaultDayData.pricePerShare = vaultUpdate.pricePerShare;
+  vaultDayData.pricePerShare = vaultUpdate.currentPricePerShare;
   vaultDayData.deposited = vaultDayData.deposited.plus(
     vaultUpdate.tokensDeposited
   );

@@ -683,11 +683,12 @@ export class VaultUpdate extends Entity {
     this.set("sharesBurnt", Value.fromBigInt(BigInt.zero()));
     this.set("balancePosition", Value.fromBigInt(BigInt.zero()));
     this.set("balanceTokens", Value.fromBigInt(BigInt.zero()));
-    this.set("pricePerShare", Value.fromBigInt(BigInt.zero()));
     this.set("returnsGenerated", Value.fromBigInt(BigInt.zero()));
     this.set("totalFees", Value.fromBigInt(BigInt.zero()));
-    this.set("managementFees", Value.fromBigInt(BigInt.zero()));
-    this.set("performanceFees", Value.fromBigInt(BigInt.zero()));
+    this.set("currentPricePerShare", Value.fromBigInt(BigInt.zero()));
+    this.set("currentManagementFee", Value.fromBigInt(BigInt.zero()));
+    this.set("currentPerformanceFee", Value.fromBigInt(BigInt.zero()));
+    this.set("currentRewards", Value.fromBytes(Bytes.empty()));
   }
 
   save(): void {
@@ -823,15 +824,6 @@ export class VaultUpdate extends Entity {
     this.set("balanceTokens", Value.fromBigInt(value));
   }
 
-  get pricePerShare(): BigInt {
-    let value = this.get("pricePerShare");
-    return value!.toBigInt();
-  }
-
-  set pricePerShare(value: BigInt) {
-    this.set("pricePerShare", Value.fromBigInt(value));
-  }
-
   get returnsGenerated(): BigInt {
     let value = this.get("returnsGenerated");
     return value!.toBigInt();
@@ -850,39 +842,40 @@ export class VaultUpdate extends Entity {
     this.set("totalFees", Value.fromBigInt(value));
   }
 
-  get managementFees(): BigInt {
-    let value = this.get("managementFees");
+  get currentPricePerShare(): BigInt {
+    let value = this.get("currentPricePerShare");
     return value!.toBigInt();
   }
 
-  set managementFees(value: BigInt) {
-    this.set("managementFees", Value.fromBigInt(value));
+  set currentPricePerShare(value: BigInt) {
+    this.set("currentPricePerShare", Value.fromBigInt(value));
   }
 
-  get performanceFees(): BigInt {
-    let value = this.get("performanceFees");
+  get currentManagementFee(): BigInt {
+    let value = this.get("currentManagementFee");
     return value!.toBigInt();
   }
 
-  set performanceFees(value: BigInt) {
-    this.set("performanceFees", Value.fromBigInt(value));
+  set currentManagementFee(value: BigInt) {
+    this.set("currentManagementFee", Value.fromBigInt(value));
   }
 
-  get rewards(): Bytes | null {
-    let value = this.get("rewards");
-    if (!value || value.kind == ValueKind.NULL) {
-      return null;
-    } else {
-      return value.toBytes();
-    }
+  get currentPerformanceFee(): BigInt {
+    let value = this.get("currentPerformanceFee");
+    return value!.toBigInt();
   }
 
-  set rewards(value: Bytes | null) {
-    if (!value) {
-      this.unset("rewards");
-    } else {
-      this.set("rewards", Value.fromBytes(<Bytes>value));
-    }
+  set currentPerformanceFee(value: BigInt) {
+    this.set("currentPerformanceFee", Value.fromBigInt(value));
+  }
+
+  get currentRewards(): Bytes {
+    let value = this.get("currentRewards");
+    return value!.toBytes();
+  }
+
+  set currentRewards(value: Bytes) {
+    this.set("currentRewards", Value.fromBytes(value));
   }
 }
 

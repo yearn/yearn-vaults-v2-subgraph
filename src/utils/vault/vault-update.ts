@@ -1,4 +1,4 @@
-import { Address, BigInt, log } from '@graphprotocol/graph-ts';
+import { Address, BigInt, Bytes, log } from '@graphprotocol/graph-ts';
 import {
   HealthCheck,
   Token,
@@ -8,6 +8,7 @@ import {
 } from '../../../generated/schema';
 import { BIGINT_ZERO } from '../constants';
 import { updateVaultDayData } from './vault-day-data';
+import { Vault as VaultContract } from '../../../generated/Registry/Vault';
 
 export function buildIdFromVaultTxHashAndIndex(
   vault: string,
@@ -38,17 +39,34 @@ function createVaultUpdate(
   tokensWithdrawn: BigInt,
   sharesMinted: BigInt,
   sharesBurnt: BigInt,
-  pricePerShare: BigInt,
-  totalFees: BigInt,
-  managementFees: BigInt,
-  performanceFees: BigInt,
   balancePosition: BigInt,
+  returnsGenerated: BigInt,
   totalAssets: BigInt,
-  rewards: Address | null = null,
+
+  // If these fields are set to null, they will inherit the previous VaultUpdate's value.
+  // If no previous VaultUpdate exists, they will be set to zero.
+  totalFees: BigInt | null,
+
+  // If these fields are set to null, they will inherit the previous VaultUpdate's value.
+  // If no previous VaultUpdate exists, they will be acquired from live Vault contract.
+  currentPricePerShare: BigInt | null,
+  currentManagementFee: BigInt | null,
+  currentPerformanceFee: BigInt | null,
+  currentRewards: Address | null,
   healthCheck: string | null = null
 ): VaultUpdate {
   log.debug('[VaultUpdate] Creating vault update with id {}', [id]);
-  let vaultUpdate = new VaultUpdate(id);
+
+  let vaultUpdate = constructVaultUpdateEntity(
+    id,
+    vault,
+    totalFees,
+    currentPricePerShare,
+    currentManagementFee,
+    currentPerformanceFee,
+    currentRewards
+  );
+
   vaultUpdate.timestamp = transaction.timestamp;
   vaultUpdate.blockNumber = transaction.blockNumber;
   vaultUpdate.transaction = transaction.id;
@@ -61,22 +79,8 @@ function createVaultUpdate(
   vaultUpdate.sharesBurnt = sharesBurnt;
   vaultUpdate.balanceTokens = totalAssets;
   // Performance
-  vaultUpdate.pricePerShare = pricePerShare;
-  vaultUpdate.totalFees = totalFees;
-  vaultUpdate.managementFees = managementFees;
-  vaultUpdate.performanceFees = performanceFees;
   vaultUpdate.balancePosition = balancePosition;
-  vaultUpdate.rewards = rewards;
-
-  // NOTE: This returnsGenerated parameter represents the _recognized_ returns since the last VaultUpdate.
-  // Recognized returns are returns which the strategy has paid out to the Vault via Harvest().
-  // Unrecognized returns are returns which have yet to be harvested.
-  // The value of unrecognized returns may change between the time of query and the time of harvest, so we use
-  // recognized returns for the subgraph.
-  vaultUpdate.returnsGenerated = totalAssets
-    .minus(vault.balanceTokens)
-    .minus(tokensDeposited)
-    .plus(tokensWithdrawn);
+  vaultUpdate.returnsGenerated = returnsGenerated;
   vaultUpdate.save();
 
   vault.latestUpdate = vaultUpdate.id;
@@ -94,12 +98,107 @@ function createVaultUpdate(
   return vaultUpdate;
 }
 
+/* This function generates a fresh VaultUpdate entity whose 'current' fields and rollover fields are fully populated. */
+function constructVaultUpdateEntity(
+  id: string,
+  vault: Vault,
+  providedTotalFees: BigInt | null,
+  providedPricePerShare: BigInt | null,
+  providedManagementFee: BigInt | null,
+  providedPerformanceFee: BigInt | null,
+  providedRewards: Address | null
+): VaultUpdate {
+  let previousVaultUpdate: VaultUpdate | null;
+  if (vault.latestUpdate != null) {
+    previousVaultUpdate = VaultUpdate.load(vault.latestUpdate!);
+  }
+
+  let vaultContract = VaultContract.bind(Address.fromString(vault.id));
+  // Populate the totalFees parameter using datasources from the following ordering.
+  // The first non-null source is used. If no source is found, value is set to 0.
+  // 1. The value passed to createVaultUpdate
+  // 2. The value that was in the previous VaultUpdate
+  // 3. Zero.
+
+  let totalFees: BigInt;
+
+  if (!providedTotalFees) {
+    if (!previousVaultUpdate) {
+      totalFees = BIGINT_ZERO;
+    } else {
+      totalFees = previousVaultUpdate.totalFees;
+    }
+  } else {
+    totalFees = providedTotalFees;
+  }
+
+  // Populate the pricePerShare parameter using datasources from the following ordering.
+  // The first non-null source is used.
+  // 1. The value passed to createVaultUpdate
+  // 2. The value on the Vault contract itself.
+
+  let pricePerShare: BigInt;
+
+  if (!providedPricePerShare) {
+    pricePerShare = vaultContract.pricePerShare();
+  } else {
+    pricePerShare = providedPricePerShare;
+  }
+
+  // Populate the 'current' parameters using datasources from the following ordering.
+  // The first non-null source is used.
+  // 1. The value passed to createVaultUpdate
+  // 2. The value that was in the previous VaultUpdate
+  // 3. The value on the Vault contract itself.
+
+  let managementFee: BigInt;
+  let performanceFee: BigInt;
+  let rewards: Bytes;
+
+  if (!providedManagementFee) {
+    if (!previousVaultUpdate) {
+      managementFee = vaultContract.managementFee();
+    } else {
+      managementFee = previousVaultUpdate.currentManagementFee;
+    }
+  } else {
+    managementFee = providedManagementFee;
+  }
+
+  if (!providedPerformanceFee) {
+    if (!previousVaultUpdate) {
+      performanceFee = vaultContract.performanceFee();
+    } else {
+      performanceFee = previousVaultUpdate.currentPerformanceFee;
+    }
+  } else {
+    performanceFee = providedPerformanceFee;
+  }
+
+  if (!providedRewards) {
+    if (!previousVaultUpdate) {
+      rewards = vaultContract.rewards();
+    } else {
+      rewards = previousVaultUpdate.currentRewards;
+    }
+  } else {
+    rewards = providedRewards;
+  }
+
+  let vaultUpdate = new VaultUpdate(id);
+  vaultUpdate.currentManagementFee = managementFee;
+  vaultUpdate.currentPerformanceFee = performanceFee;
+  vaultUpdate.currentRewards = rewards;
+  vaultUpdate.totalFees = totalFees;
+  vaultUpdate.currentPricePerShare = pricePerShare;
+  return vaultUpdate;
+}
+
 export function firstDeposit(
   vault: Vault,
   transaction: Transaction,
   depositedAmount: BigInt,
   sharesMinted: BigInt,
-  pricePerShare: BigInt,
   balancePosition: BigInt,
   totalAssets: BigInt
 ): VaultUpdate {
@@ -113,15 +212,17 @@ export function firstDeposit(
       vault,
       transaction,
       depositedAmount,
-      BIGINT_ZERO,
+      BIGINT_ZERO, // tokensWithdrawn
       sharesMinted,
-      BIGINT_ZERO,
-      pricePerShare,
-      BIGINT_ZERO,
-      BIGINT_ZERO,
-      BIGINT_ZERO,
+      BIGINT_ZERO, // sharesBurnt
       balancePosition,
-      totalAssets
+      BIGINT_ZERO, // returnsGenerated
+      totalAssets,
+      null, // currentPricePerShare
+      null, // totalFees
+      null, // currentManagementFee
+      null, // currentPerformanceFee
+      null // currentRewards
     );
   }
 
@@ -133,17 +234,12 @@ export function deposit(
   transaction: Transaction,
   depositedAmount: BigInt,
   sharesMinted: BigInt,
-  pricePerShare: BigInt,
   balancePosition: BigInt,
   totalAssets: BigInt
 ): VaultUpdate {
   log.debug('[VaultUpdate] Deposit', []);
   let vaultUpdateId = buildIdFromVaultAndTransaction(vault, transaction);
   let vaultUpdate = VaultUpdate.load(vaultUpdateId);
-  let latestVaultUpdate: VaultUpdate | null;
-  if (vault.latestUpdate !== null) {
-    latestVaultUpdate = VaultUpdate.load(vault.latestUpdate!);
-  }
 
   if (vaultUpdate === null) {
     vaultUpdate = createVaultUpdate(
@@ -154,12 +250,14 @@ export function deposit(
       BIGINT_ZERO, // TokensWithdrawn
       sharesMinted,
       BIGINT_ZERO, // SharesBurnt,
-      pricePerShare,
-      latestVaultUpdate!.totalFees,
-      latestVaultUpdate!.managementFees,
-      latestVaultUpdate!.performanceFees,
       balancePosition,
-      totalAssets
+      BIGINT_ZERO, // returnsGenerated
+      totalAssets,
+      null, // currentPricePerShare
+      null, // totalFees
+      null, // currentManagementFee
+      null, // currentPerformanceFee
+      null // currentRewards
     );
   }
 
@@ -168,8 +266,6 @@ export function deposit(
 
 export function withdraw(
   vault: Vault,
-  latestVaultUpdate: VaultUpdate,
-  pricePerShare: BigInt,
   withdrawnAmount: BigInt,
   sharesBurnt: BigInt,
   transaction: Transaction,
@@ -177,6 +273,7 @@ export function withdraw(
   totalAssets: BigInt
 ): VaultUpdate {
   let vaultUpdateId = buildIdFromVaultAndTransaction(vault, transaction);
+
   let newVaultUpdate = createVaultUpdate(
     vaultUpdateId,
     vault,
@@ -185,25 +282,26 @@ export function withdraw(
     withdrawnAmount,
     BIGINT_ZERO, // SharesMinted
     sharesBurnt,
-    pricePerShare,
-    latestVaultUpdate.totalFees,
-    latestVaultUpdate.managementFees,
-    latestVaultUpdate.performanceFees,
     balancePosition,
-    totalAssets
+    BIGINT_ZERO, // returnsGenerated
+    totalAssets,
+    null, // totalFees
+    null, // currentPricePerShare
+    null, // currentManagementFee
+    null, // currentPerformanceFee
+    null // currentRewards
   );
   return newVaultUpdate;
 }
 
 export function strategyReported(
   vault: Vault,
-  latestVaultUpdate: VaultUpdate,
   transaction: Transaction,
-  pricePerShare: BigInt,
   balancePosition: BigInt,
   totalAssets: BigInt
 ): VaultUpdate {
   let vaultUpdateId = buildIdFromVaultAndTransaction(vault, transaction);
+
   let newVaultUpdate = createVaultUpdate(
     vaultUpdateId,
     vault,
@@ -212,12 +310,14 @@ export function strategyReported(
     BIGINT_ZERO, // TokensWithdrawn
     BIGINT_ZERO, // SharesMinted
     BIGINT_ZERO, // SharesBurnt
-    pricePerShare,
-    latestVaultUpdate.totalFees,
-    latestVaultUpdate.managementFees,
-    latestVaultUpdate.performanceFees,
     balancePosition,
-    totalAssets
+    BIGINT_ZERO, // returnsGenerated
+    totalAssets,
+    null, // totalFees
+    null, // currentPricePerShare
+    null, // currentManagementFee
+    null, // currentPerformanceFee
+    null // currentRewards
   );
   return newVaultUpdate;
 }
@@ -225,12 +325,12 @@ export function strategyReported(
 export function performanceFeeUpdated(
   vault: Vault,
   transaction: Transaction,
-  latestVaultUpdate: VaultUpdate,
   balancePosition: BigInt,
   performanceFee: BigInt,
   totalAssets: BigInt
 ): VaultUpdate {
   let vaultUpdateId = buildIdFromVaultAndTransaction(vault, transaction);
+
   let newVaultUpdate = createVaultUpdate(
     vaultUpdateId,
     vault,
@@ -239,12 +339,14 @@ export function performanceFeeUpdated(
     BIGINT_ZERO, // TokensWithdrawn
     BIGINT_ZERO, // SharesMinted
     BIGINT_ZERO, // SharesBurnt
-    latestVaultUpdate.pricePerShare,
-    latestVaultUpdate.totalFees,
-    BIGINT_ZERO,
-    performanceFee,
     balancePosition,
-    totalAssets
+    BIGINT_ZERO, // returnsGenerated
+    totalAssets,
+    null, // totalFees
+    null, // currentPricePerShare
+    null, // currentManagementFee
+    performanceFee,
+    null // currentRewards
   );
   return newVaultUpdate;
 }
@@ -252,12 +354,12 @@ export function performanceFeeUpdated(
 export function managementFeeUpdated(
   vault: Vault,
   transaction: Transaction,
-  latestVaultUpdate: VaultUpdate,
   balancePosition: BigInt,
   managementFee: BigInt,
   totalAssets: BigInt
 ): VaultUpdate {
   let vaultUpdateId = buildIdFromVaultAndTransaction(vault, transaction);
+
   let newVaultUpdate = createVaultUpdate(
     vaultUpdateId,
     vault,
@@ -266,12 +368,14 @@ export function managementFeeUpdated(
     BIGINT_ZERO, // TokensWithdrawn
     BIGINT_ZERO, // SharesMinted
     BIGINT_ZERO, // SharesBurnt
-    latestVaultUpdate.pricePerShare,
-    latestVaultUpdate.totalFees,
-    managementFee,
-    BIGINT_ZERO,
     balancePosition,
-    totalAssets
+    BIGINT_ZERO, // returnsGenerated
+    totalAssets,
+    null, // totalFees
+    null, // currentPricePerShare
+    managementFee,
+    null, // currentPerformanceFee
+    null // currentRewards
   );
   return newVaultUpdate;
 }
@@ -279,12 +383,12 @@ export function managementFeeUpdated(
 export function rewardsUpdated(
   vault: Vault,
   transaction: Transaction,
-  latestVaultUpdate: VaultUpdate,
   balancePosition: BigInt,
   totalAssets: BigInt,
   rewards: Address
 ): VaultUpdate {
   let vaultUpdateId = buildIdFromVaultAndTransaction(vault, transaction);
+
   let newVaultUpdate = createVaultUpdate(
     vaultUpdateId,
     vault,
@@ -293,14 +397,15 @@ export function rewardsUpdated(
     BIGINT_ZERO, // TokensWithdrawn
     BIGINT_ZERO, // SharesMinted
     BIGINT_ZERO, // SharesBurnt
-    latestVaultUpdate.pricePerShare,
-    latestVaultUpdate.totalFees,
-    BIGINT_ZERO,
-    BIGINT_ZERO,
     balancePosition,
+    BIGINT_ZERO, // returnsGenerated
     totalAssets,
-    rewards,
-    latestVaultUpdate.healthCheck
+    null, // totalFees
+    null, // currentPricePerShare
+    null, // currentManagementFee
+    null, // currentPerformanceFee
+    rewards, // currentRewards
+    null //current something
   );
   return newVaultUpdate;
 }
@@ -324,7 +429,7 @@ export function healthCheckUpdated(
     BIGINT_ZERO, // TokensWithdrawn
     BIGINT_ZERO, // SharesMinted
     BIGINT_ZERO, // SharesBurnt
-    latestVaultUpdate!.pricePerShare,
+    latestVaultUpdate!.currentPricePerShare,
     latestVaultUpdate!.totalFees,
     BIGINT_ZERO, // management fees
     BIGINT_ZERO, // performance fees

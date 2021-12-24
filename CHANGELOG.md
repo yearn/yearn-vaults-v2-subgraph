@@ -21,7 +21,12 @@ All notable changes to the subgraph will be documented in this file.
   - Strategy.healthCheck has been moved to Vault.healthCheck
   - Added a HealthCheck entity
   - Added VaultUpdate.healthCheck field
+- VaultUpdate.managementFees has been renamed to VaultUpdate.currentManagementFee. This field will now always have a value set.
+- VaultUpdate.performanceFees has been renamed to VaultUpdate.currentPerformanceFee. This field will now always have a value set.
+- VaultUpdate.rewards has been renamed to VaultUpdate.currentRewards. This field will now always have a value set.
+- VaultUpdate.pricePerShare has been renamed VaultUpdate.currentPricePerShare. This field will now always have a value set.
 
 ### Fixed
 
 - Fixed an issue where VaultDayData wouldn't populate its accretive fields using the previous day's data if there had been no VaultUpdates within the previous 24 hours.
+- Fixed an issue where changing performance fees, management fees, or the rewards address would permanently set one of the other respective values to zero in VaultUpdates.

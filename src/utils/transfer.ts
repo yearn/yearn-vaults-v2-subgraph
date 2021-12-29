@@ -39,22 +39,16 @@ export function getOrCreate(
   );
 
   let tokenAmountUsdc = usdcPrice(token, amount);
-
-  let toAddress = Address.fromString(toAccount.id);
-  let isFeeToTreasury = toAddress.equals(vault.rewards);
-  if (isFeeToTreasury) {
-    tokenFeeLibrary.addTreasuryFee(token.id, amount);
-  }
-
-  let isFeeToStrategy = false;
-  // todo: check vault contract to see if this strategy exists.
-  // otherwise, income sent to another strategy will be counted as income (delegated strategies)
-
-  let strategy = Strategy.load(toAccount.id);
-  if (strategy !== null) {
-    isFeeToStrategy = true;
-    tokenFeeLibrary.addStrategyFee(token.id, amount);
-  }
+  let isFeeToStrategy = tokenFeeLibrary.isFeeToStrategy(
+    vault,
+    toAccount,
+    amount
+  );
+  let isFeeToTreasury = tokenFeeLibrary.isFeeToTreasury(
+    vault,
+    toAccount,
+    amount
+  );
 
   let transfer = Transfer.load(id);
   if (transfer === null) {

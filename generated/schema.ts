@@ -234,10 +234,12 @@ export class TokenFee extends Entity {
     super();
     this.set("id", Value.fromString(id));
 
-    this.set("treasuryFees", Value.fromBigInt(BigInt.zero()));
-    this.set("strategyFees", Value.fromBigInt(BigInt.zero()));
+    this.set("vault", Value.fromString(""));
+    this.set("totalTreasuryFees", Value.fromBigInt(BigInt.zero()));
+    this.set("totalStrategyFees", Value.fromBigInt(BigInt.zero()));
     this.set("totalFees", Value.fromBigInt(BigInt.zero()));
-    this.set("token", Value.fromString(""));
+    this.set("unrecognizedTreasuryFees", Value.fromBigInt(BigInt.zero()));
+    this.set("unrecognizedStrategyFees", Value.fromBigInt(BigInt.zero()));
   }
 
   save(): void {
@@ -266,22 +268,31 @@ export class TokenFee extends Entity {
     this.set("id", Value.fromString(value));
   }
 
-  get treasuryFees(): BigInt {
-    let value = this.get("treasuryFees");
+  get vault(): string {
+    let value = this.get("vault");
+    return value!.toString();
+  }
+
+  set vault(value: string) {
+    this.set("vault", Value.fromString(value));
+  }
+
+  get totalTreasuryFees(): BigInt {
+    let value = this.get("totalTreasuryFees");
     return value!.toBigInt();
   }
 
-  set treasuryFees(value: BigInt) {
-    this.set("treasuryFees", Value.fromBigInt(value));
+  set totalTreasuryFees(value: BigInt) {
+    this.set("totalTreasuryFees", Value.fromBigInt(value));
   }
 
-  get strategyFees(): BigInt {
-    let value = this.get("strategyFees");
+  get totalStrategyFees(): BigInt {
+    let value = this.get("totalStrategyFees");
     return value!.toBigInt();
   }
 
-  set strategyFees(value: BigInt) {
-    this.set("strategyFees", Value.fromBigInt(value));
+  set totalStrategyFees(value: BigInt) {
+    this.set("totalStrategyFees", Value.fromBigInt(value));
   }
 
   get totalFees(): BigInt {
@@ -293,13 +304,22 @@ export class TokenFee extends Entity {
     this.set("totalFees", Value.fromBigInt(value));
   }
 
-  get token(): string {
-    let value = this.get("token");
-    return value!.toString();
+  get unrecognizedTreasuryFees(): BigInt {
+    let value = this.get("unrecognizedTreasuryFees");
+    return value!.toBigInt();
   }
 
-  set token(value: string) {
-    this.set("token", Value.fromString(value));
+  set unrecognizedTreasuryFees(value: BigInt) {
+    this.set("unrecognizedTreasuryFees", Value.fromBigInt(value));
+  }
+
+  get unrecognizedStrategyFees(): BigInt {
+    let value = this.get("unrecognizedStrategyFees");
+    return value!.toBigInt();
+  }
+
+  set unrecognizedStrategyFees(value: BigInt) {
+    this.set("unrecognizedStrategyFees", Value.fromBigInt(value));
   }
 }
 

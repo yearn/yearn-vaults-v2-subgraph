@@ -4,6 +4,7 @@ import {
   AccountVaultPositionUpdate,
   Registry,
   Strategy,
+  StrategyReport,
   Transaction,
   Vault,
   VaultUpdate,
@@ -432,6 +433,7 @@ export function transfer(
 
 export function strategyReported(
   transaction: Transaction,
+  strategyReport: StrategyReport,
   vaultContract: VaultContract,
   vaultAddress: Address
 ): void {
@@ -444,12 +446,15 @@ export function strategyReported(
     let latestVaultUpdate = VaultUpdate.load(vault.latestUpdate!);
 
     let balancePosition = getBalancePosition(vaultContract);
+    let grossReturnsGenerated = strategyReport.gain.minus(strategyReport.loss);
+
     // The latest vault update should exist
     if (latestVaultUpdate !== null) {
       vaultUpdateLibrary.strategyReported(
         vault,
         transaction,
         balancePosition,
+        grossReturnsGenerated,
         getTotalAssets(vaultContract)
       );
     } else {

@@ -9,6 +9,7 @@ import { Address, BigInt } from '@graphprotocol/graph-ts';
 import { BIGINT_ZERO } from '../constants';
 import { usdcPricePerToken } from '../oracle/usdc-oracle';
 import { getTimeInMillis } from '../commons';
+import { log } from 'matchstick-as';
 
 export function updateVaultDayData(
   transaction: Transaction,
@@ -55,10 +56,10 @@ export function updateVaultDayData(
     .times(usdcPrice)
     .div(priceDivisor);
 
-  // Multiple days can pass between a vaultDayData being posted, so we look up to 20 days in the past.
+  // Multiple days can pass between a vaultDayData being posted, so we look up to 100 days in the past.
   // In the future, should use a better approach.
   let daysInPast = 1;
-  while (daysInPast <= 20) {
+  while (daysInPast <= 100) {
     let previousVaultDayData = VaultDayData.load(
       getDayIDFromIndex(vault.id, dayIndex.minus(BigInt.fromI32(daysInPast)))
     );
@@ -79,7 +80,7 @@ export function updateVaultDayData(
 }
 
 export function getDayIndexFromTimestamp(timestamp: BigInt): BigInt {
-  return timestamp.div(BigInt.fromI32(86400));
+  return timestamp.div(BigInt.fromI32(86400000));
 }
 
 export function getDayIDFromIndex(vaultID: string, dayID: BigInt): string {
@@ -93,6 +94,6 @@ export function getDayIDFromIndex(vaultID: string, dayID: BigInt): string {
 }
 
 function getDayStartTimestamp(timestamp: BigInt): BigInt {
-  let secsInDay = BigInt.fromI32(86400);
-  return timestamp.div(secsInDay).times(secsInDay);
+  let milliSecsInDay = BigInt.fromI32(86400000);
+  return timestamp.div(milliSecsInDay).times(milliSecsInDay);
 }

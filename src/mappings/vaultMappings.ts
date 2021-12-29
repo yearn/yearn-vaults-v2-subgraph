@@ -93,7 +93,7 @@ export function handleStrategyReported_v0_3_0_v0_3_1(
     event,
     'StrategyReportedEvent'
   );
-  strategyLibrary.createReport(
+  let strategyReport = strategyLibrary.createReport(
     ethTransaction,
     event.params.strategy.toHexString(),
     event.params.gain,
@@ -106,6 +106,9 @@ export function handleStrategyReported_v0_3_0_v0_3_1(
     BIGINT_ZERO,
     event
   );
+  if (!strategyReport) {
+    return;
+  }
 
   log.info(
     '[Vault mappings] Updating price per share (strategy reported): {}',
@@ -115,6 +118,7 @@ export function handleStrategyReported_v0_3_0_v0_3_1(
   let vaultContract = VaultContract.bind(vaultContractAddress);
   vaultLibrary.strategyReported(
     ethTransaction,
+    strategyReport,
     vaultContract,
     vaultContractAddress
   );
@@ -158,6 +162,7 @@ export function handleStrategyReported(event: StrategyReportedEvent): void {
   let vaultContract = VaultContract.bind(vaultContractAddress);
   vaultLibrary.strategyReported(
     ethTransaction,
+    strategyReport!,
     vaultContract,
     vaultContractAddress
   );

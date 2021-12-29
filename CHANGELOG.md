@@ -12,6 +12,8 @@ All notable changes to the subgraph will be documented in this file.
   - Added a HealthCheck entity for Vault-centric health checks
   - Added VaultUpdate.healthCheck field
 - Added event handlers for Strategy.doHealthCheck and Strategy.healthCheck
+- Add field TokenFee.unrecognizedStrategyFees this is an internal field used for VaultUpdate accounting.
+- Add field TokenFee.unrecognizedTreasuryFees this is an internal field used for VaultUpdate accounting.
 
 ### Changed
 
@@ -25,8 +27,13 @@ All notable changes to the subgraph will be documented in this file.
 - VaultUpdate.performanceFees has been renamed to VaultUpdate.currentPerformanceFee. This field will now always have a value set.
 - VaultUpdate.rewards has been renamed to VaultUpdate.currentRewards. This field will now always have a value set.
 - VaultUpdate.pricePerShare has been renamed VaultUpdate.currentPricePerShare. This field will now always have a value set.
+- TokenFee.strategyFees has been renamed to TokenFee.totalStrategyFees
+- TokenFee.treasuryFees has been renamed to TokenFee.totalTreasuryFees
+- TokenFee.token has been replaced with TokenFee.vault to make reverse lookups simpler
 
 ### Fixed
 
 - Fixed an issue where VaultDayData wouldn't populate its accretive fields using the previous day's data if there had been no VaultUpdates within the previous 24 hours.
 - Fixed an issue where changing performance fees, management fees, or the rewards address would permanently set one of the other respective values to zero in VaultUpdates.
+- VaultUpdate.totalFees is now correctly populated.
+- VaultUpdate.returnsGenerated is now populated based on the the gain/loss from StrategyReported minus strategist/treasury fees.

@@ -442,28 +442,24 @@ export function strategyReported(
     transaction.hash.toHexString(),
   ]);
   let vault = getOrCreate(vaultAddress, transaction, DO_CREATE_VAULT_TEMPLATE);
-  if (vault.latestUpdate !== null) {
-    let latestVaultUpdate = VaultUpdate.load(vault.latestUpdate!);
 
-    let balancePosition = getBalancePosition(vaultContract);
-    let grossReturnsGenerated = strategyReport.gain.minus(strategyReport.loss);
-
-    // The latest vault update should exist
-    if (latestVaultUpdate !== null) {
-      vaultUpdateLibrary.strategyReported(
-        vault,
-        transaction,
-        balancePosition,
-        grossReturnsGenerated,
-        getTotalAssets(vaultContract)
-      );
-    } else {
-      log.critical(
-        '[Vault] Strategy reporting despite no previous Vault updates: {}',
-        [transaction.id.toString()]
-      );
-    }
+  if (!vault.latestUpdate) {
+    log.warning(
+      '[Vault] Strategy reporting despite no previous Vault updates: {} Either this is a unit test, or a a vault/strategy was not set up correctly.',
+      [transaction.id.toString()]
+    );
   }
+
+  let balancePosition = getBalancePosition(vaultContract);
+  let grossReturnsGenerated = strategyReport.gain.minus(strategyReport.loss);
+
+  vaultUpdateLibrary.strategyReported(
+    vault,
+    transaction,
+    balancePosition,
+    grossReturnsGenerated,
+    getTotalAssets(vaultContract)
+  );
 }
 
 export function performanceFeeUpdated(

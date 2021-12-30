@@ -21,7 +21,7 @@ export function isFeeToStrategy(
   // otherwise, income sent to another strategy will be counted as income (delegated strategies)
   let strategy = Strategy.load(toAccount.id);
   if (strategy !== null) {
-    addUnrecognizedStrategyFees(vault.id, amount);
+    addUnrecognizedStrategyFees(vault, amount);
     return true;
   } else {
     return false;
@@ -40,7 +40,7 @@ export function isFeeToTreasury(
   let toAddress = Address.fromString(toAccount.id);
   let isFeeToTreasury = toAddress.equals(vault.rewards);
   if (isFeeToTreasury) {
-    addUnrecognizedTreasuryFees(vault.id, amount);
+    addUnrecognizedTreasuryFees(vault, amount);
     return true;
   } else {
     return false;
@@ -58,7 +58,7 @@ export function recognizeStrategyFees(vault: Vault): BigInt {
       '[TokenFee] No token fee object found when recognizing profit for vault {}',
       [vault.id]
     );
-    fee = create(vault.id);
+    fee = create(vault);
   }
   let newlyRecognizedFees = fee.unrecognizedStrategyFees;
   fee.totalStrategyFees = fee.totalStrategyFees.plus(newlyRecognizedFees);
@@ -79,7 +79,7 @@ export function recognizeTreasuryFees(vault: Vault): BigInt {
       '[TokenFee] No token fee object found when recognizing profit for vault {}',
       [vault.id]
     );
-    fee = create(vault.id);
+    fee = create(vault);
   }
   let newlyRecognizedFees = fee.unrecognizedTreasuryFees;
   fee.totalTreasuryFees = fee.totalTreasuryFees.plus(newlyRecognizedFees);
@@ -89,34 +89,33 @@ export function recognizeTreasuryFees(vault: Vault): BigInt {
   return newlyRecognizedFees;
 }
 
-function addUnrecognizedStrategyFees(vaultId: string, amount: BigInt): void {
-  let fee = TokenFee.load(vaultId);
+function addUnrecognizedStrategyFees(vault: Vault, amount: BigInt): void {
+  let fee = TokenFee.load(vault.id);
   if (fee === null) {
-    fee = create(vaultId);
+    fee = create(vault);
   }
-  fee.totalStrategyFees = fee.totalStrategyFees.plus(amount);
-  fee.totalFees = fee.totalFees.plus(amount);
+  fee.unrecognizedStrategyFees = fee.unrecognizedStrategyFees.plus(amount);
   fee.save();
 }
 
-function addUnrecognizedTreasuryFees(vaultId: string, amount: BigInt): void {
-  let fee = TokenFee.load(vaultId);
+function addUnrecognizedTreasuryFees(vault: Vault, amount: BigInt): void {
+  let fee = TokenFee.load(vault.id);
   if (fee === null) {
-    fee = create(vaultId);
+    fee = create(vault);
   }
-  fee.totalTreasuryFees = fee.totalTreasuryFees.plus(amount);
-  fee.totalFees = fee.totalFees.plus(amount);
+  fee.unrecognizedTreasuryFees = fee.unrecognizedTreasuryFees.plus(amount);
   fee.save();
 }
 
-function create(vaultId: string): TokenFee {
-  let fees = new TokenFee(vaultId);
+function create(vault: Vault): TokenFee {
+  let fees = new TokenFee(vault.id);
   fees.totalStrategyFees = BIGINT_ZERO;
   fees.totalTreasuryFees = BIGINT_ZERO;
   fees.unrecognizedTreasuryFees = BIGINT_ZERO;
   fees.unrecognizedStrategyFees = BIGINT_ZERO;
   fees.totalFees = BIGINT_ZERO;
-  fees.vault = vaultId;
+  fees.vault = vault.id;
+  fees.token = vault.token;
   fees.save();
   return fees;
 }

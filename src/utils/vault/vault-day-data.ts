@@ -22,6 +22,9 @@ export function updateVaultDayData(
 
   let vaultDayData = VaultDayData.load(vaultDayID);
   if (vaultDayData === null) {
+    log.debug('[VaultDayData] No VaultDayData found for {}. Creating.', [
+      vaultDayID,
+    ]);
     vaultDayData = new VaultDayData(vaultDayID);
     vaultDayData.timestamp = getTimeInMillis(getDayStartTimestamp(timestamp));
     vaultDayData.vault = vault.id;
@@ -56,10 +59,11 @@ export function updateVaultDayData(
     .times(usdcPrice)
     .div(priceDivisor);
 
-  // Multiple days can pass between a vaultDayData being posted, so we look up to 100 days in the past.
+  // Multiple days can pass between a vaultDayData being posted, so we look up to maxSearchDepth days in the past.
   // In the future, should use a better approach.
   let daysInPast = 1;
-  while (daysInPast <= 100) {
+  let maxSearchDepth = 100;
+  while (daysInPast <= maxSearchDepth) {
     let previousVaultDayData = VaultDayData.load(
       getDayIDFromIndex(vault.id, dayIndex.minus(BigInt.fromI32(daysInPast)))
     );
@@ -73,6 +77,12 @@ export function updateVaultDayData(
       break;
     } else {
       daysInPast += 1;
+      if (daysInPast > maxSearchDepth) {
+        vaultDayData.totalReturnsGenerated = vaultDayData.dayReturnsGenerated;
+        vaultDayData.totalReturnsGeneratedUSDC = vaultDayData.dayReturnsGenerated
+          .times(usdcPrice)
+          .div(priceDivisor);
+      }
     }
   }
 

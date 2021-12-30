@@ -31,7 +31,11 @@ export function getOrCreate(
   shareAmount: BigInt,
   transaction: Transaction
 ): Transfer {
-  log.debug('[Transfer] Get or create', []);
+  log.debug('[Transfer] Get or create. from: {} to: {} txnId: {}', [
+    fromAccount.id,
+    toAccount.id,
+    transaction.id,
+  ]);
   let id = buildIdFromAccountToAccountAndTransaction(
     fromAccount,
     toAccount,

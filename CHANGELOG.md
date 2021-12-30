@@ -14,6 +14,7 @@ All notable changes to the subgraph will be documented in this file.
 - Added event handlers for Strategy.doHealthCheck and Strategy.healthCheck
 - Add field TokenFee.unrecognizedStrategyFees this is an internal field used for VaultUpdate accounting.
 - Add field TokenFee.unrecognizedTreasuryFees this is an internal field used for VaultUpdate accounting.
+- Add field TokenFee.vault to make reverse lookups simpler & pave the way for tracking fees associated with multiple products.
 
 ### Changed
 
@@ -29,7 +30,7 @@ All notable changes to the subgraph will be documented in this file.
 - VaultUpdate.pricePerShare has been renamed VaultUpdate.currentPricePerShare. This field will now always have a value set.
 - TokenFee.strategyFees has been renamed to TokenFee.totalStrategyFees
 - TokenFee.treasuryFees has been renamed to TokenFee.totalTreasuryFees
-- TokenFee.token has been replaced with TokenFee.vault to make reverse lookups simpler
+- VaultUpdate.totalFees now denominates fees in the Vault's want token rather than the Vault's share token.
 
 ### Fixed
 

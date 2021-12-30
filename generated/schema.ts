@@ -235,6 +235,7 @@ export class TokenFee extends Entity {
     this.set("id", Value.fromString(id));
 
     this.set("vault", Value.fromString(""));
+    this.set("token", Value.fromString(""));
     this.set("totalTreasuryFees", Value.fromBigInt(BigInt.zero()));
     this.set("totalStrategyFees", Value.fromBigInt(BigInt.zero()));
     this.set("totalFees", Value.fromBigInt(BigInt.zero()));
@@ -275,6 +276,15 @@ export class TokenFee extends Entity {
 
   set vault(value: string) {
     this.set("vault", Value.fromString(value));
+  }
+
+  get token(): string {
+    let value = this.get("token");
+    return value!.toString();
+  }
+
+  set token(value: string) {
+    this.set("token", Value.fromString(value));
   }
 
   get totalTreasuryFees(): BigInt {

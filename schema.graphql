@@ -50,12 +50,13 @@ type TokenFee @entity {
   "Token address"
   id: ID!
   vault: Vault!
-
-  "All time fees paid using this token to the treasury"
+  "The token which the fees are denominated in. Equivalent to vault.token."
+  token: Token!
+  "All time fees paid using this token to the treasury. Denominated in the vault's want token."
   totalTreasuryFees: BigInt!
-  "All time fees paid using this token to strategists"
+  "All time fees paid using this token to strategists.  Denominated in the vault's want token."
   totalStrategyFees: BigInt!
-  "All time fees paid using this token to strategists and the treasury"
+  "All time fees paid using this token to strategists and the treasury.  Denominated in the vault's want token."
   totalFees: BigInt!
 
   "Internal field used by VaultUpdate. The amount of treasury fees paid using this token that has yet to be recognized by the subgraph's accounting logic."
@@ -203,7 +204,7 @@ type VaultUpdate @entity {
 
   "Returns generated in Tokens"
   returnsGenerated: BigInt!
-  "Total fees in Shares" # in this VaultUpdate
+  "Total fees accrued over the lifetime of the vault. Denominated in want tokens."
   totalFees: BigInt!
 
   ### VAULT STATE

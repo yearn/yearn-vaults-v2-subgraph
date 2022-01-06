@@ -179,22 +179,13 @@ dataSources:
           handler: handleDepositEvent
         - event: Withdraw(indexed address,uint256,uint256)
           handler: handleWithdrawEvent
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
->>>>>>> feat(mapping): convert StrategyAdded call handlers to event handlers
           # V1: StrategyAdded(strategy,debtLimit,rateLimit,performanceFee)
         - event: StrategyAdded(indexed address,uint256,uint256,uint256)
           handler: handleStrategyAddedV1
           # V2: StrategyAdded(strategy,debtRatio,minDebtPerHarvest,maxDebtPerHarvest,performanceFee)
         - event: StrategyAdded(indexed address,uint256,uint256,uint256,uint256)
           handler: handleStrategyAddedV2
-<<<<<<< HEAD
       {{#callHandlersEnabled}}
-=======
->>>>>>> feat(mapping): add withdrawl event mapping+test
-=======
->>>>>>> feat(mapping): convert StrategyAdded call handlers to event handlers
       callHandlers:
         - function: deposit()
           handler: handleDeposit
@@ -208,13 +199,9 @@ dataSources:
           handler: handleWithdrawWithShares
         - function: withdraw(uint256,address)
           handler: handleWithdrawWithSharesAndRecipient
-<<<<<<< HEAD
       {{/callHandlersEnabled}}
       file: {{{mappingFile}}}
   {{/manualVaults}}
-=======
-      file: ./src/mappings/ftm/yv2CRVVaultMappings.ts
->>>>>>> feat(mapping): convert StrategyAdded call handlers to event handlers
 
 templates:
   # 1 Vault (template)
@@ -278,24 +265,15 @@ templates:
           handler: handleDepositEvent
         - event: Withdraw(indexed address,uint256,uint256)
           handler: handleWithdrawEvent
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
->>>>>>> feat(mapping): convert StrategyAdded call handlers to event handlers
           # V1: StrategyAdded(strategy,debtLimit,rateLimit,performanceFee)
         - event: StrategyAdded(indexed address,uint256,uint256,uint256)
           handler: handleStrategyAddedV1
           # V2: StrategyAdded(strategy,debtRatio,minDebtPerHarvest,maxDebtPerHarvest,performanceFee)
         - event: StrategyAdded(indexed address,uint256,uint256,uint256,uint256)
           handler: handleStrategyAddedV2
-<<<<<<< HEAD
         - event: UpdateHealthCheck(indexed address)
           handler: handleUpdateHealthCheck
       {{#callHandlersEnabled}}
-=======
->>>>>>> feat(mapping): add withdrawl event mapping+test
-=======
->>>>>>> feat(mapping): convert StrategyAdded call handlers to event handlers
       callHandlers:
         - function: deposit()
           handler: handleDeposit
@@ -309,10 +287,8 @@ templates:
           handler: handleWithdrawWithShares
         - function: withdraw(uint256,address)
           handler: handleWithdrawWithSharesAndRecipient
-<<<<<<< HEAD
       {{/callHandlersEnabled}}
-=======
->>>>>>> feat(mapping): convert StrategyAdded call handlers to event handlers
+
   - name: Strategy
     kind: ethereum/contract
     network: {{network}}

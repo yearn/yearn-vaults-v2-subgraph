@@ -11,8 +11,6 @@ import { newMockEvent } from 'matchstick-as';
 import {
   Harvested as HarvestedEvent,
   Cloned as ClonedEvent,
-  SetHealthCheckCall,
-  SetDoHealthCheckCall,
 } from '../../generated/templates/Vault/Strategy';
 
 export function createMockHarvestedEvent(

@@ -27,6 +27,18 @@
       "inputs": [
         {
           "indexed": true,
+          "name": "healthCheck",
+          "type": "address"
+        }
+      ],
+      "name": "UpdateHealthCheck",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
           "name": "owner",
           "type": "address"
         },

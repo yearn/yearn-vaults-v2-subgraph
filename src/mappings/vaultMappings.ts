@@ -23,6 +23,7 @@ import {
   StrategyAddedToQueue as StrategyAddedToQueueEvent,
   StrategyRemovedFromQueue as StrategyRemovedFromQueueEvent,
   UpdateRewards as UpdateRewardsEvent,
+  UpdateHealthCheck as UpdateHealthCheckEvent,
 } from '../../generated/Registry/Vault';
 import { Strategy, StrategyMigration } from '../../generated/schema';
 import { printCallInfo } from '../utils/commons';
@@ -632,6 +633,19 @@ export function handleUpdateRewards(event: UpdateRewardsEvent): void {
     event.address,
     vaultContract,
     event.params.rewards,
+    ethTransaction
+  );
+}
+
+export function handleUpdateHealthCheck(event: UpdateHealthCheckEvent): void {
+  let ethTransaction = getOrCreateTransactionFromEvent(
+    event,
+    'UpdateHealthCheck'
+  );
+
+  vaultLibrary.handleUpdateHealthCheck(
+    event.address,
+    event.params.healthCheck,
     ethTransaction
   );
 }

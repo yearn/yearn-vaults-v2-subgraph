@@ -159,6 +159,8 @@ type Vault @entity {
   activation: BigInt!
   "The API version."
   apiVersion: String!
+  "The vault's health check contract."
+  healthCheck: HealthCheck
 }
 
 type VaultUpdate @entity {
@@ -172,6 +174,8 @@ type VaultUpdate @entity {
   transaction: Transaction!
   "Vault this update is for"
   vault: Vault!
+  "The vault's health check contract."
+  healthCheck: HealthCheck
 
   ### BALANCES AND SHARES
 
@@ -203,6 +207,13 @@ type VaultUpdate @entity {
   performanceFees: BigInt!
   "The address where management fees are paid to"
   rewards: Bytes
+}
+
+type HealthCheck @entity {
+  "Health Check Address"
+  id: ID!
+  "Vaults that use this health check contract."
+  vaults: [Vault!]! @derivedFrom(field: "healthCheck")
 }
 
 type Account @entity {
@@ -383,11 +394,7 @@ type Strategy @entity {
   transaction: Transaction!
   "The Strategy address."
   address: Bytes!
-  "The health check contract address."
-  healthCheck: Bytes
   "Defines whether the strategy will call the health check or not."
-  doHealthCheck: Boolean!
-  "Defines whether this strategy is within the vault queue."
   inQueue: Boolean!
   "The Vault"
   vault: Vault!

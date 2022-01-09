@@ -271,6 +271,8 @@ templates:
           # V2: StrategyAdded(strategy,debtRatio,minDebtPerHarvest,maxDebtPerHarvest,performanceFee)
         - event: StrategyAdded(indexed address,uint256,uint256,uint256,uint256)
           handler: handleStrategyAddedV2
+        - event: UpdateHealthCheck(indexed address)
+          handler: handleUpdateHealthCheck
       {{#callHandlersEnabled}}
       callHandlers:
         - function: deposit()
@@ -317,11 +319,3 @@ templates:
           handler: handleHarvested
         - event: Cloned(indexed address)
           handler: handleCloned
-      {{#callHandlersEnabled}}
-      callHandlers:
-        - function: setHealthCheck(address)
-          handler: handleSetHealthCheck
-        - function: setDoHealthCheck(bool)
-          handler: handleSetDoHealthCheck
-      {{/callHandlersEnabled}}
-

@@ -288,7 +288,6 @@ templates:
         - function: withdraw(uint256,address)
           handler: handleWithdrawWithSharesAndRecipient
       {{/callHandlersEnabled}}
-
   - name: Strategy
     kind: ethereum/contract
     network: {{network}}

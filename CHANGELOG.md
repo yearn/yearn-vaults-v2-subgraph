@@ -16,5 +16,10 @@ All notable changes to the subgraph will be documented in this file.
 ### Changed
 
 - AddStrategyV1/AddStrategyV2 call handlers have been replaced with Event handlers.
+- Strategy health check logic has migrated into vault-centric health checks.
+  - Strategy.doHealthCheck has been removed.
+  - Strategy.healthCheck has been moved to Vault.healthCheck
+  - Added a HealthCheck entity
+  - Added VaultUpdate.healthCheck field
 
 ### Fixed

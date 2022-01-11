@@ -4,6 +4,8 @@
 #   * total - indicates this is a cumulative value (e.g. totalSharesMinted, totalGrossReturns)
 #   * balance - indicates this is a spot balance (e.g. balanceTokensInvested, balanceTokensIdle)
 #   * delta - indicates this value is the difference between the prior state and the current state (e.g. deltaPricePerShare)
+#   * current - used exclusively in Update entities. Similar to balance, current indicates the state of a field or value at the time of the update. These values are populated in every update whether they changed or not.
+#   * new - used exclusively in Update entities. Fields with this prefix will only be populated if they have changed since the last Update. If there has been no change, the value will be null.
 # Use plurals when referring to Tokens or Shares (e.g. totalShares, balanceTokens)
 
 type Transaction @entity {
@@ -182,8 +184,7 @@ type VaultUpdate @entity {
   transaction: Transaction!
   "Vault this update is for"
   vault: Vault!
-  "The vault's health check contract."
-  healthCheck: HealthCheck
+
 
   ### BALANCES AND SHARES
 
@@ -197,8 +198,7 @@ type VaultUpdate @entity {
   sharesBurnt: BigInt!
   "The current balance position defined as: (vault.totalAssets() * (vault.pricePerShare() / 10**vault.decimals()))."
   balancePosition: BigInt!
-  "Balance of Tokens in the Vault and its Strategies at the time of update"
-  balanceTokens: BigInt!
+
 
   ### PERFORMANCE
 
@@ -208,14 +208,22 @@ type VaultUpdate @entity {
   totalFees: BigInt!
 
   ### VAULT STATE
+
   "Price per full share at the time of the update. Denominated in want tokens."
   currentPricePerShare: BigInt!
-  "Management fee at time of update, in basis points."
-  currentManagementFee: BigInt!
-  "Performance fee at time of update, in basis points."
-  currentPerformanceFee: BigInt!
-  "Rewards address at time of update."
-  currentRewards: Bytes!
+  "Balance of Tokens in the Vault and its Strategies at the time of update. "
+  currentBalanceTokens: BigInt!
+
+  ### TRANSIENT VALUES
+
+  "Management fee at time of update, in basis points. If this value has not been changed since the last VaultEvent, it will be null."
+  newManagementFee: BigInt
+  "New Performance fee at time of update, in basis points. If this value has not been changed since the last VaultEvent, it will be null."
+  newPerformanceFee: BigInt
+  "The new Rewards address that management fees will be paid to. If this value has not been changed since the last VaultEvent, it will be null."
+  newRewards: Bytes
+  "The vault's new health check contract. If this value has not been changed since the last VaultEvent, it will be null."
+  newHealthCheck: HealthCheck
 }
 
 type HealthCheck @entity {

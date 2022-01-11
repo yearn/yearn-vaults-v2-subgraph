@@ -170,7 +170,6 @@ export class Token extends Entity {
     super();
     this.set("id", Value.fromString(id));
 
-    this.set("decimals", Value.fromI32(0));
     this.set("name", Value.fromString(""));
     this.set("symbol", Value.fromString(""));
   }
@@ -422,10 +421,7 @@ export class Vault extends Entity {
     this.set("balanceTokensInvested", Value.fromBigInt(BigInt.zero()));
     this.set("tokensDepositLimit", Value.fromBigInt(BigInt.zero()));
     this.set("sharesSupply", Value.fromBigInt(BigInt.zero()));
-    this.set("managementFeeBps", Value.fromI32(0));
-    this.set("performanceFeeBps", Value.fromI32(0));
     this.set("rewards", Value.fromBytes(Bytes.empty()));
-    this.set("isTemplateListening", Value.fromBoolean(false));
     this.set("activation", Value.fromBigInt(BigInt.zero()));
     this.set("apiVersion", Value.fromString(""));
   }
@@ -712,13 +708,10 @@ export class VaultUpdate extends Entity {
     this.set("sharesMinted", Value.fromBigInt(BigInt.zero()));
     this.set("sharesBurnt", Value.fromBigInt(BigInt.zero()));
     this.set("balancePosition", Value.fromBigInt(BigInt.zero()));
-    this.set("balanceTokens", Value.fromBigInt(BigInt.zero()));
     this.set("returnsGenerated", Value.fromBigInt(BigInt.zero()));
     this.set("totalFees", Value.fromBigInt(BigInt.zero()));
     this.set("currentPricePerShare", Value.fromBigInt(BigInt.zero()));
-    this.set("currentManagementFee", Value.fromBigInt(BigInt.zero()));
-    this.set("currentPerformanceFee", Value.fromBigInt(BigInt.zero()));
-    this.set("currentRewards", Value.fromBytes(Bytes.empty()));
+    this.set("currentBalanceTokens", Value.fromBigInt(BigInt.zero()));
   }
 
   save(): void {
@@ -783,23 +776,6 @@ export class VaultUpdate extends Entity {
     this.set("vault", Value.fromString(value));
   }
 
-  get healthCheck(): string | null {
-    let value = this.get("healthCheck");
-    if (!value || value.kind == ValueKind.NULL) {
-      return null;
-    } else {
-      return value.toString();
-    }
-  }
-
-  set healthCheck(value: string | null) {
-    if (!value) {
-      this.unset("healthCheck");
-    } else {
-      this.set("healthCheck", Value.fromString(<string>value));
-    }
-  }
-
   get tokensDeposited(): BigInt {
     let value = this.get("tokensDeposited");
     return value!.toBigInt();
@@ -845,15 +821,6 @@ export class VaultUpdate extends Entity {
     this.set("balancePosition", Value.fromBigInt(value));
   }
 
-  get balanceTokens(): BigInt {
-    let value = this.get("balanceTokens");
-    return value!.toBigInt();
-  }
-
-  set balanceTokens(value: BigInt) {
-    this.set("balanceTokens", Value.fromBigInt(value));
-  }
-
   get returnsGenerated(): BigInt {
     let value = this.get("returnsGenerated");
     return value!.toBigInt();
@@ -881,31 +848,81 @@ export class VaultUpdate extends Entity {
     this.set("currentPricePerShare", Value.fromBigInt(value));
   }
 
-  get currentManagementFee(): BigInt {
-    let value = this.get("currentManagementFee");
+  get currentBalanceTokens(): BigInt {
+    let value = this.get("currentBalanceTokens");
     return value!.toBigInt();
   }
 
-  set currentManagementFee(value: BigInt) {
-    this.set("currentManagementFee", Value.fromBigInt(value));
+  set currentBalanceTokens(value: BigInt) {
+    this.set("currentBalanceTokens", Value.fromBigInt(value));
   }
 
-  get currentPerformanceFee(): BigInt {
-    let value = this.get("currentPerformanceFee");
-    return value!.toBigInt();
+  get newManagementFee(): BigInt | null {
+    let value = this.get("newManagementFee");
+    if (!value || value.kind == ValueKind.NULL) {
+      return null;
+    } else {
+      return value.toBigInt();
+    }
   }
 
-  set currentPerformanceFee(value: BigInt) {
-    this.set("currentPerformanceFee", Value.fromBigInt(value));
+  set newManagementFee(value: BigInt | null) {
+    if (!value) {
+      this.unset("newManagementFee");
+    } else {
+      this.set("newManagementFee", Value.fromBigInt(<BigInt>value));
+    }
   }
 
-  get currentRewards(): Bytes {
-    let value = this.get("currentRewards");
-    return value!.toBytes();
+  get newPerformanceFee(): BigInt | null {
+    let value = this.get("newPerformanceFee");
+    if (!value || value.kind == ValueKind.NULL) {
+      return null;
+    } else {
+      return value.toBigInt();
+    }
   }
 
-  set currentRewards(value: Bytes) {
-    this.set("currentRewards", Value.fromBytes(value));
+  set newPerformanceFee(value: BigInt | null) {
+    if (!value) {
+      this.unset("newPerformanceFee");
+    } else {
+      this.set("newPerformanceFee", Value.fromBigInt(<BigInt>value));
+    }
+  }
+
+  get newRewards(): Bytes | null {
+    let value = this.get("newRewards");
+    if (!value || value.kind == ValueKind.NULL) {
+      return null;
+    } else {
+      return value.toBytes();
+    }
+  }
+
+  set newRewards(value: Bytes | null) {
+    if (!value) {
+      this.unset("newRewards");
+    } else {
+      this.set("newRewards", Value.fromBytes(<Bytes>value));
+    }
+  }
+
+  get newHealthCheck(): string | null {
+    let value = this.get("newHealthCheck");
+    if (!value || value.kind == ValueKind.NULL) {
+      return null;
+    } else {
+      return value.toString();
+    }
+  }
+
+  set newHealthCheck(value: string | null) {
+    if (!value) {
+      this.unset("newHealthCheck");
+    } else {
+      this.set("newHealthCheck", Value.fromString(<string>value));
+    }
   }
 }
 
@@ -1273,8 +1290,6 @@ export class Transfer extends Entity {
     this.set("timestamp", Value.fromBigInt(BigInt.zero()));
     this.set("blockNumber", Value.fromBigInt(BigInt.zero()));
     this.set("transaction", Value.fromString(""));
-    this.set("isFeeToTreasury", Value.fromBoolean(false));
-    this.set("isFeeToStrategy", Value.fromBoolean(false));
   }
 
   save(): void {
@@ -1785,7 +1800,6 @@ export class Strategy extends Entity {
     this.set("blockNumber", Value.fromBigInt(BigInt.zero()));
     this.set("transaction", Value.fromString(""));
     this.set("address", Value.fromBytes(Bytes.empty()));
-    this.set("inQueue", Value.fromBoolean(false));
     this.set("vault", Value.fromString(""));
     this.set("debtLimit", Value.fromBigInt(BigInt.zero()));
     this.set("minDebtPerHarvest", Value.fromBigInt(BigInt.zero()));

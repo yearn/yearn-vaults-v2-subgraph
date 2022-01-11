@@ -381,15 +381,15 @@ test('Test UpdatePerformanceFeeEvent', () => {
   assert.fieldEquals(
     'VaultUpdate',
     latestUpdateId!,
-    'currentPerformanceFee',
+    'newPerformanceFee',
     performanceFee
   );
   // make management fee isn't impacted
   assert.fieldEquals(
     'VaultUpdate',
     latestUpdateId!,
-    'currentManagementFee',
-    '200'
+    'newManagementFee',
+    'null'
   );
 });
 
@@ -437,15 +437,15 @@ test('Test UpdateManagementFeeEvent', () => {
   assert.fieldEquals(
     'VaultUpdate',
     latestUpdateId!,
-    'currentManagementFee',
+    'newManagementFee',
     managementFee
   );
   // make perf fee isn't impacted
   assert.fieldEquals(
     'VaultUpdate',
     latestUpdateId!,
-    'currentPerformanceFee',
-    '1000'
+    'newPerformanceFee',
+    'null'
   );
 });
 
@@ -493,7 +493,7 @@ test('Test UpdateRewardsEvent', () => {
   assert.fieldEquals(
     'VaultUpdate',
     latestUpdateId!,
-    'currentRewards',
+    'newRewards',
     newRewardsAddress
   );
 });

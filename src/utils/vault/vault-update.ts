@@ -43,51 +43,43 @@ function createVaultUpdate(
   sharesBurnt: BigInt,
   balancePosition: BigInt,
   returnsGenerated: BigInt,
-  totalAssets: BigInt,
 
-  // These fields are accumulators, so they are added to the previous's VaultUpdate's value, if available.
+  // These field(s) are accumulators, so they are added to the previous's VaultUpdate's value, if available.
   // Their final representation in the VaultUpdate will be as a "total" field, so:
   // totalFees(n) = totalFees(n-1)+feesPaid
   feesPaid: BigInt | null,
 
-  // If these fields are set to null, they will inherit the previous VaultUpdate's value.
-  // If no previous VaultUpdate exists, they will be acquired from live Vault contract.
-  currentPricePerShare: BigInt | null,
-  currentManagementFee: BigInt | null,
-  currentPerformanceFee: BigInt | null,
-  currentRewards: Address | null,
-  healthCheck: string | null = null
+  newManagementFee: BigInt | null,
+  newPerformanceFee: BigInt | null,
+  newRewards: Address | null,
+  newHealthCheck: string | null
 ): VaultUpdate {
   log.debug('[VaultUpdate] Creating vault update with id {}', [id]);
 
   let vaultUpdate = constructVaultUpdateEntity(
     id,
+    transaction,
     vault,
-    feesPaid,
-    currentPricePerShare,
-    currentManagementFee,
-    currentPerformanceFee,
-    currentRewards
+    feesPaid
   );
 
-  vaultUpdate.timestamp = transaction.timestamp;
-  vaultUpdate.blockNumber = transaction.blockNumber;
-  vaultUpdate.transaction = transaction.id;
-  vaultUpdate.vault = vault.id;
-  vaultUpdate.healthCheck = healthCheck;
+  vaultUpdate.newHealthCheck = newHealthCheck;
+  vaultUpdate.newManagementFee = newManagementFee;
+  vaultUpdate.newPerformanceFee = newPerformanceFee;
+  vaultUpdate.newRewards = newRewards;
+
   // Balances & Shares
   vaultUpdate.tokensDeposited = tokensDeposited;
   vaultUpdate.tokensWithdrawn = tokensWithdrawn;
   vaultUpdate.sharesMinted = sharesMinted;
   vaultUpdate.sharesBurnt = sharesBurnt;
-  vaultUpdate.balanceTokens = totalAssets;
   // Performance
   vaultUpdate.balancePosition = balancePosition;
   vaultUpdate.returnsGenerated = returnsGenerated;
   vaultUpdate.save();
 
   vault.latestUpdate = vaultUpdate.id;
-  vault.balanceTokens = totalAssets;
+  vault.balanceTokens = vaultUpdate.currentBalanceTokens;
   // todo: current implementation of balanceTokensIdle does not update when debt is issued to strategies
   vault.balanceTokensIdle = vault.balanceTokensIdle
     .plus(tokensDeposited)
@@ -101,15 +93,12 @@ function createVaultUpdate(
   return vaultUpdate;
 }
 
-/* This function generates a fresh VaultUpdate entity whose 'current' fields and rollover fields are fully populated. */
+/* This function generates a fresh VaultUpdate entity whose 'current' fields and accrued fields are populated correctly. */
 function constructVaultUpdateEntity(
   id: string,
+  transaction: Transaction,
   vault: Vault,
-  providedFeesPaid: BigInt | null,
-  providedPricePerShare: BigInt | null,
-  providedManagementFee: BigInt | null,
-  providedPerformanceFee: BigInt | null,
-  providedRewards: Address | null
+  providedFeesPaid: BigInt | null
 ): VaultUpdate {
   let previousVaultUpdate: VaultUpdate | null;
   if (vault.latestUpdate != null) {
@@ -136,65 +125,18 @@ function constructVaultUpdateEntity(
     }
   }
 
-  // Populate the pricePerShare parameter using datasources from the following ordering.
-  // The first non-null source is used.
-  // 1. The value passed to createVaultUpdate
-  // 2. The value on the Vault contract itself.
-
-  let pricePerShare: BigInt;
-
-  if (!providedPricePerShare) {
-    pricePerShare = vaultContract.pricePerShare();
-  } else {
-    pricePerShare = providedPricePerShare;
-  }
-
-  // Populate the 'current' parameters using datasources from the following ordering.
-  // The first non-null source is used.
-  // 1. The value passed to createVaultUpdate
-  // 2. The value that was in the previous VaultUpdate
-  // 3. The value on the Vault contract itself.
-
-  let managementFee: BigInt;
-  let performanceFee: BigInt;
-  let rewards: Bytes;
-
-  if (!providedManagementFee) {
-    if (!previousVaultUpdate) {
-      managementFee = vaultContract.managementFee();
-    } else {
-      managementFee = previousVaultUpdate.currentManagementFee;
-    }
-  } else {
-    managementFee = providedManagementFee;
-  }
-
-  if (!providedPerformanceFee) {
-    if (!previousVaultUpdate) {
-      performanceFee = vaultContract.performanceFee();
-    } else {
-      performanceFee = previousVaultUpdate.currentPerformanceFee;
-    }
-  } else {
-    performanceFee = providedPerformanceFee;
-  }
-
-  if (!providedRewards) {
-    if (!previousVaultUpdate) {
-      rewards = vaultContract.rewards();
-    } else {
-      rewards = previousVaultUpdate.currentRewards;
-    }
-  } else {
-    rewards = providedRewards;
-  }
+  // Populate the following parameters based on the vault's current state.
+  let pricePerShare: BigInt = vaultContract.pricePerShare();
+  let balanceTokens: BigInt = vaultContract.totalAssets();
 
   let vaultUpdate = new VaultUpdate(id);
-  vaultUpdate.currentManagementFee = managementFee;
-  vaultUpdate.currentPerformanceFee = performanceFee;
-  vaultUpdate.currentRewards = rewards;
   vaultUpdate.totalFees = totalFees;
   vaultUpdate.currentPricePerShare = pricePerShare;
+  vaultUpdate.currentBalanceTokens = balanceTokens;
+  vaultUpdate.timestamp = transaction.timestamp;
+  vaultUpdate.blockNumber = transaction.blockNumber;
+  vaultUpdate.transaction = transaction.id;
+  vaultUpdate.vault = vault.id;
   return vaultUpdate;
 }
 
@@ -221,12 +163,11 @@ export function firstDeposit(
       BIGINT_ZERO, // sharesBurnt
       balancePosition,
       BIGINT_ZERO, // returnsGenerated
-      totalAssets,
-      null, // currentPricePerShare
       null, // feesPaid
-      null, // currentManagementFee
-      null, // currentPerformanceFee
-      null // currentRewards
+      null, // newManagementFee
+      null, // newPerformanceFee
+      null, // newRewards
+      null // newHealthCheck
     );
   }
 
@@ -256,12 +197,11 @@ export function deposit(
       BIGINT_ZERO, // SharesBurnt,
       balancePosition,
       BIGINT_ZERO, // returnsGenerated
-      totalAssets,
-      null, // currentPricePerShare
       null, // feesPaid
-      null, // currentManagementFee
-      null, // currentPerformanceFee
-      null // currentRewards
+      null, // newManagementFee
+      null, // newPerformanceFee
+      null, // newRewards
+      null // newHealthCheck
     );
   }
 
@@ -288,12 +228,11 @@ export function withdraw(
     sharesBurnt,
     balancePosition,
     BIGINT_ZERO, // returnsGenerated
-    totalAssets,
     null, // feesPaid
-    null, // currentPricePerShare
-    null, // currentManagementFee
-    null, // currentPerformanceFee
-    null // currentRewards
+    null, // newManagementFee
+    null, // newPerformanceFee
+    null, // newRewards
+    null // newHealthCheck
   );
   return newVaultUpdate;
 }
@@ -327,12 +266,11 @@ export function strategyReported(
     BIGINT_ZERO, // SharesBurnt
     balancePosition,
     netReturnsGenerated,
-    totalAssets,
     feesPaidDuringReport,
-    pricePerShare,
-    null, // currentManagementFee
-    null, // currentPerformanceFee
-    null // currentRewards
+    null, // newManagementFee
+    null, // newPerformanceFee
+    null, // newRewards
+    null // newHealthCheck
   );
   return newVaultUpdate;
 }
@@ -356,12 +294,11 @@ export function performanceFeeUpdated(
     BIGINT_ZERO, // SharesBurnt
     balancePosition,
     BIGINT_ZERO, // returnsGenerated
-    totalAssets,
     null, // feesPaid
-    null, // currentPricePerShare
-    null, // currentManagementFee
+    null, // newManagementFee
     performanceFee,
-    null // currentRewards
+    null, // newRewards
+    null // newHealthCheck
   );
   return newVaultUpdate;
 }
@@ -385,12 +322,11 @@ export function managementFeeUpdated(
     BIGINT_ZERO, // SharesBurnt
     balancePosition,
     BIGINT_ZERO, // returnsGenerated
-    totalAssets,
     null, // feesPaid
-    null, // currentPricePerShare
     managementFee,
-    null, // currentPerformanceFee
-    null // currentRewards
+    null, // newPerformanceFee
+    null, // newRewards
+    null // newHealthCheck
   );
   return newVaultUpdate;
 }
@@ -414,13 +350,11 @@ export function rewardsUpdated(
     BIGINT_ZERO, // SharesBurnt
     balancePosition,
     BIGINT_ZERO, // returnsGenerated
-    totalAssets,
     null, // feesPaid
-    null, // currentPricePerShare
-    null, // currentManagementFee
-    null, // currentPerformanceFee
-    rewards, // currentRewards
-    null //current something
+    null, // newManagementFee
+    null, // newPerformanceFee
+    rewards, // newRewards
+    null // newHealthCheck
   );
   return newVaultUpdate;
 }
@@ -444,13 +378,12 @@ export function healthCheckUpdated(
     BIGINT_ZERO, // TokensWithdrawn
     BIGINT_ZERO, // SharesMinted
     BIGINT_ZERO, // SharesBurnt
-    latestVaultUpdate!.currentPricePerShare,
-    latestVaultUpdate!.totalFees,
-    BIGINT_ZERO, // management fees
-    BIGINT_ZERO, // performance fees
     latestVaultUpdate!.balancePosition,
-    latestVaultUpdate!.balanceTokens,
-    null,
+    BIGINT_ZERO, // returnsGenerated
+    null, // feesPaid
+    null, // newManagementFee
+    null, // newPerformanceFee
+    null, // newRewards
     healthCheck
   );
 }

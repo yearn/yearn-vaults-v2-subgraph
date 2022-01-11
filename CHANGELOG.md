@@ -24,9 +24,9 @@ All notable changes to the subgraph will be documented in this file.
   - Strategy.healthCheck has been moved to Vault.healthCheck
   - Added a HealthCheck entity
   - Added VaultUpdate.healthCheck field
-- VaultUpdate.managementFees has been renamed to VaultUpdate.currentManagementFee. This field will now always have a value set.
-- VaultUpdate.performanceFees has been renamed to VaultUpdate.currentPerformanceFee. This field will now always have a value set.
-- VaultUpdate.rewards has been renamed to VaultUpdate.currentRewards. This field will now always have a value set.
+- VaultUpdate.managementFees has been renamed to VaultUpdate.newManagementFee. This field will only have a value set if its value has changed as part of the VaultUpdate.
+- VaultUpdate.performanceFees has been renamed to VaultUpdate.newPerformanceFee. This field will only have a value set if its value has changed as part of the VaultUpdate.
+- VaultUpdate.rewards has been renamed to VaultUpdate.newRewards. This field will only have a value set if its value has changed as part of the VaultUpdate.
 - VaultUpdate.pricePerShare has been renamed VaultUpdate.currentPricePerShare. This field will now always have a value set.
 - TokenFee.strategyFees has been renamed to TokenFee.totalStrategyFees
 - TokenFee.treasuryFees has been renamed to TokenFee.totalTreasuryFees

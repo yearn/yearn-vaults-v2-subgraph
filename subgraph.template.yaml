@@ -319,3 +319,14 @@ templates:
           handler: handleHarvested
         - event: Cloned(indexed address)
           handler: handleCloned
+        - event: SetHealthCheck(address)
+          handler: handleSetHealthCheckEvent
+        - event: SetDoHealthCheck(bool)
+          handler: handleSetDoHealthCheckEvent
+      {{#callHandlersEnabled}}
+      callHandlers:
+        - function: setHealthCheck(address)
+          handler: handleSetHealthCheck
+        - function: setDoHealthCheck(bool)
+          handler: handleSetDoHealthCheck
+      {{/callHandlersEnabled}}

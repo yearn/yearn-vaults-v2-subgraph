@@ -13,12 +13,20 @@ import {
   createMockNewVaultEvent,
   createMockStrategyReported_v3_0_v3_1_Event,
 } from './util/vaultEvents';
-import { createMockHarvestedEvent } from './util/strategyEvents';
+import {
+  createMockHarvestedEvent,
+  createMockSetDoHealthCheckEvent,
+  createMockSetHealthCheckEvent,
+} from './util/strategyEvents';
 import {
   handleStrategyReported_v0_3_0_v0_3_1,
   handleStrategyAddedV1,
 } from '../src/mappings/vaultMappings';
-import { handleHarvested } from '../src/mappings/strategyMappings';
+import {
+  handleHarvested,
+  handleSetHealthCheckEvent,
+  handleSetDoHealthCheckEvent,
+} from '../src/mappings/strategyMappings';
 
 import { CreateMockUSDCVault_1 } from './fixtures/CreateMockUSDCVault_1';
 import { AddStrategyToUSDCVault_2 } from './fixtures/AddStrategyToUSDCVault_2';
@@ -168,6 +176,47 @@ test('StrategyReported_v0_3_0_v0_3_1 (event)', () => {
     'debtAdded',
     debtAdded
   );
+});
+
+test('SetHealthCheck (event)', () => {
+  // This event doesn't actually happen at this block height for this strategy,
+  // but fortunately we don't need to query the on-chain state to test this event handler.
+  let strategyAddress = HarvestStrategy_4.StrategyAddress;
+  let healthCheckAddress = '0x000000000000000000000000000000000000dead';
+  let setHealthCheckEvent = createMockSetHealthCheckEvent(
+    strategyAddress,
+    healthCheckAddress
+  );
+
+  handleSetHealthCheckEvent(setHealthCheckEvent);
+
+  assert.fieldEquals(
+    'Strategy',
+    strategyAddress,
+    'healthCheck',
+    healthCheckAddress
+  );
+});
+
+test('SetDoHealthCheck (event)', () => {
+  // This event doesn't actually happen at this block height for this strategy,
+  // but fortunately we don't need to query the on-chain state to test this event handler.
+  let strategyAddress = HarvestStrategy_4.StrategyAddress;
+
+  let enableHealthCheckEvent = createMockSetDoHealthCheckEvent(
+    strategyAddress,
+    true
+  );
+  handleSetDoHealthCheckEvent(enableHealthCheckEvent);
+
+  assert.fieldEquals('Strategy', strategyAddress, 'doHealthCheck', 'true');
+
+  let disableHealthCheckEvent = createMockSetDoHealthCheckEvent(
+    strategyAddress,
+    false
+  );
+  handleSetDoHealthCheckEvent(disableHealthCheckEvent);
+  assert.fieldEquals('Strategy', strategyAddress, 'doHealthCheck', 'false');
 });
 
 clearStore();

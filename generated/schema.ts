@@ -1762,6 +1762,7 @@ export class Strategy extends Entity {
     this.set("blockNumber", Value.fromBigInt(BigInt.zero()));
     this.set("transaction", Value.fromString(""));
     this.set("address", Value.fromBytes(Bytes.empty()));
+    this.set("doHealthCheck", Value.fromBoolean(false));
     this.set("inQueue", Value.fromBoolean(false));
     this.set("vault", Value.fromString(""));
     this.set("debtLimit", Value.fromBigInt(BigInt.zero()));
@@ -1840,6 +1841,32 @@ export class Strategy extends Entity {
 
   set address(value: Bytes) {
     this.set("address", Value.fromBytes(value));
+  }
+
+  get healthCheck(): Bytes | null {
+    let value = this.get("healthCheck");
+    if (!value || value.kind == ValueKind.NULL) {
+      return null;
+    } else {
+      return value.toBytes();
+    }
+  }
+
+  set healthCheck(value: Bytes | null) {
+    if (!value) {
+      this.unset("healthCheck");
+    } else {
+      this.set("healthCheck", Value.fromBytes(<Bytes>value));
+    }
+  }
+
+  get doHealthCheck(): boolean {
+    let value = this.get("doHealthCheck");
+    return value!.toBoolean();
+  }
+
+  set doHealthCheck(value: boolean) {
+    this.set("doHealthCheck", Value.fromBoolean(value));
   }
 
   get inQueue(): boolean {

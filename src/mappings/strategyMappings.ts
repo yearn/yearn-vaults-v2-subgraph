@@ -4,6 +4,8 @@ import {
   Cloned as ClonedEvent,
   SetHealthCheckCall,
   SetDoHealthCheckCall,
+  SetHealthCheck as SetHealthCheckEvent,
+  SetDoHealthCheck as SetDoHealthCheckEvent,
 } from '../../generated/templates/Vault/Strategy';
 import * as strategyLibrary from '../utils/strategy/strategy';
 import {
@@ -11,6 +13,78 @@ import {
   getOrCreateTransactionFromEvent,
 } from '../utils/transaction';
 import { booleanToString } from '../utils/commons';
+
+export function handleSetHealthCheck(call: SetHealthCheckCall): void {
+  let strategyAddress = call.to;
+  let txHash = call.transaction.hash.toHexString();
+  log.info(
+    '[Strategy Mapping] Handle set health check {} in strategy {} and TX hash {}',
+    [
+      call.inputs._healthCheck.toHexString(),
+      strategyAddress.toHexString(),
+      txHash,
+    ]
+  );
+  let transaction = getOrCreateTransactionFromCall(call, 'SetHealthCheck');
+  strategyLibrary.healthCheckSet(
+    strategyAddress,
+    call.inputs._healthCheck,
+    transaction
+  );
+}
+
+export function handleSetHealthCheckEvent(event: SetHealthCheckEvent): void {
+  let strategyAddress = event.address;
+  let txHash = event.transaction.hash.toHexString();
+  let newHealthCheckAddress = event.params.healthCheckAddress;
+  log.info(
+    '[Strategy Mapping] Handle set health check via event {} in strategy {} and TX hash {}',
+    [newHealthCheckAddress.toHexString(), strategyAddress.toHexString(), txHash]
+  );
+  let transaction = getOrCreateTransactionFromEvent(event, 'SetHealthCheck');
+  strategyLibrary.healthCheckSet(
+    strategyAddress,
+    newHealthCheckAddress,
+    transaction
+  );
+}
+
+export function handleSetDoHealthCheck(call: SetDoHealthCheckCall): void {
+  let strategyAddress = call.to;
+  let txHash = call.transaction.hash.toHexString();
+  log.info(
+    '[Strategy Mapping] Handle set do health check {} in strategy {} and TX hash {}',
+    [
+      booleanToString(call.inputs._doHealthCheck),
+      strategyAddress.toHexString(),
+      txHash,
+    ]
+  );
+  let transaction = getOrCreateTransactionFromCall(call, 'SetDoHealthCheck');
+  strategyLibrary.doHealthCheckSet(
+    strategyAddress,
+    call.inputs._doHealthCheck,
+    transaction
+  );
+}
+
+export function handleSetDoHealthCheckEvent(
+  event: SetDoHealthCheckEvent
+): void {
+  let strategyAddress = event.address;
+  let txHash = event.transaction.hash.toHexString();
+  let healthCheckEnabled = event.params.doHealthCheck;
+  log.info(
+    '[Strategy Mapping] Handle set do health check via event {} in strategy {} and TX hash {}',
+    [booleanToString(healthCheckEnabled), strategyAddress.toHexString(), txHash]
+  );
+  let transaction = getOrCreateTransactionFromEvent(event, 'SetDoHealthCheck');
+  strategyLibrary.doHealthCheckSet(
+    strategyAddress,
+    healthCheckEnabled,
+    transaction
+  );
+}
 
 export function handleHarvested(event: HarvestedEvent): void {
   let contractAddress = event.address;

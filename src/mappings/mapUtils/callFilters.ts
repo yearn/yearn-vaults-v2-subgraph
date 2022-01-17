@@ -49,7 +49,14 @@ export function shouldSkipWithdrawCall(
   }
 
   let vaultContract = VaultContract.bind(callTo);
-  if (featureFlags.withdrawEventsSupported(vaultContract.apiVersion())) {
+  let vaultApiVersion = vaultContract.try_apiVersion();
+  if (vaultApiVersion.reverted) {
+    log.info(
+      '[Vault Call Filter] Vault {} has triggered a call handler, but the contract does not implement .apiVersion(). Skipping',
+      [callFrom.toHexString()]
+    );
+  }
+  if (featureFlags.withdrawEventsSupported(vaultApiVersion.value)) {
     log.info(
       '[Vault Call Filter] Vault {} supports event-based withdrawals. Skipping call handler.',
       [callTo.toHexString()]

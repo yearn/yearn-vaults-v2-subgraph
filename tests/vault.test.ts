@@ -323,7 +323,6 @@ test('Can add a strategy to a vault using handleAddStrategyV1 (event)', () => {
   assert.fieldEquals('Strategy', strategyAddress, 'rateLimit', rateLimit);
   assert.fieldEquals('Strategy', strategyAddress, 'minDebtPerHarvest', '0');
   assert.fieldEquals('Strategy', strategyAddress, 'maxDebtPerHarvest', '0');
-
   assert.fieldEquals('Strategy', strategyAddress, 'healthCheck', 'null');
   assert.fieldEquals('Strategy', strategyAddress, 'doHealthCheck', 'false');
 });

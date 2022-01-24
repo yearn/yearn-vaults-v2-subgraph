@@ -111,3 +111,6 @@ analysis
 *.wasm
 out/
 tests/fixtureGenerator/config.json
+
+# matchstick-as
+.bin

@@ -215,3 +215,51 @@ export function strategyCloned(
     transaction
   );
 }
+
+export function healthCheckSet(
+  strategyAddress: Address,
+  healthCheckAddress: Address,
+  transaction: Transaction
+): void {
+  let txHash = transaction.hash.toHexString();
+  log.info(
+    '[Strategy Mapping] Handle strategy {} new health check set {} and TxHash {}',
+    [strategyAddress.toHexString(), healthCheckAddress.toHexString(), txHash]
+  );
+  let strategyId = buildId(strategyAddress);
+  let strategy = Strategy.load(strategyId);
+  if (strategy !== null) {
+    strategy.healthCheck = healthCheckAddress;
+    strategy.save();
+  } else {
+    log.warning('SetHealthCheck {} Strategy {} not found in TxHash {}', [
+      healthCheckAddress.toHexString(),
+      strategyAddress.toHexString(),
+      txHash,
+    ]);
+  }
+}
+
+export function doHealthCheckSet(
+  strategyAddress: Address,
+  doHealthCheck: boolean,
+  transaction: Transaction
+): void {
+  let txHash = transaction.hash.toHexString();
+  log.info(
+    '[Strategy Mapping] Handle strategy {} new do health check set {} and TxHash {}',
+    [strategyAddress.toHexString(), booleanToString(doHealthCheck), txHash]
+  );
+  let strategyId = buildId(strategyAddress);
+  let strategy = Strategy.load(strategyId);
+  if (strategy !== null) {
+    strategy.doHealthCheck = doHealthCheck;
+    strategy.save();
+  } else {
+    log.warning('SetDoHealthCheck {} Strategy {} not found in TxHash {}', [
+      booleanToString(doHealthCheck),
+      strategyAddress.toHexString(),
+      txHash,
+    ]);
+  }
+}

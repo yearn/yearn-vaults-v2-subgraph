@@ -415,7 +415,7 @@ type Strategy @entity {
   healthCheck: Bytes
   "Defines whether the strategy will call the health check or not."
   doHealthCheck: Boolean!
-  "Defines whether the strategy will call the health check or not."
+  "Defines whether this strategy is within the vault queue"
   inQueue: Boolean!
   "The Vault"
   vault: Vault!

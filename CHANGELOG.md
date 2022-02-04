@@ -10,7 +10,8 @@ All notable changes to the subgraph will be documented in this file.
 - Vault Withdraw event support for vaults v0.4.4+
 - Added logic for Vault-centric health checks
   - Added a HealthCheck entity for Vault-centric health checks
-  - Added VaultUpdate.healthCheck field
+  - Added VaultUpdate.newHealthCheck field
+  - Added Vault.healthCheck field
 - Added event handlers for Strategy.doHealthCheck and Strategy.healthCheck
 - Add field TokenFee.unrecognizedStrategyFees this is an internal field used for VaultUpdate accounting.
 - Add field TokenFee.unrecognizedTreasuryFees this is an internal field used for VaultUpdate accounting.
@@ -19,11 +20,6 @@ All notable changes to the subgraph will be documented in this file.
 ### Changed
 
 - AddStrategyV1/AddStrategyV2 call handlers have been replaced with Event handlers.
-- Strategy health check logic has migrated into vault-centric health checks.
-  - Strategy.doHealthCheck has been removed.
-  - Strategy.healthCheck has been moved to Vault.healthCheck
-  - Added a HealthCheck entity
-  - Added VaultUpdate.healthCheck field
 - VaultUpdate.managementFees has been renamed to VaultUpdate.newManagementFee. This field will only have a value set if its value has changed as part of the VaultUpdate.
 - VaultUpdate.performanceFees has been renamed to VaultUpdate.newPerformanceFee. This field will only have a value set if its value has changed as part of the VaultUpdate.
 - VaultUpdate.rewards has been renamed to VaultUpdate.newRewards. This field will only have a value set if its value has changed as part of the VaultUpdate.

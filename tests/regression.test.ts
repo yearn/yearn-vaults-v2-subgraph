@@ -9,7 +9,6 @@ import {
 } from '@graphprotocol/graph-ts';
 import { createRegistryV1Entity } from './util/registryEvents';
 import { createMockDeposit1Call } from './util/vaultCalls';
-import { createMockAddStrategyV1Call } from './util/strategyCalls';
 import { createMockNewVaultEvent } from './util/vaultEvents';
 import { handleDepositWithAmount } from '../src/mappings/vaultMappings';
 import { CreateMockUSDCVault_1 } from './fixtures/CreateMockUSDCVault_1';
@@ -30,6 +29,7 @@ let registry_address = Address.fromString(
 
 test('https://github.com/yearn/yearn-vaults-v2-subgraph/issues/99', () => {
   // set up the chain state for the test
+  clearStore();
   let registry = createRegistryV1Entity(registry_address);
   CreateMockUSDCVault_1.mockChainState();
   let vaultAddress = CreateMockUSDCVault_1.VaultAddress;

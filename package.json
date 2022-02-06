@@ -7,14 +7,18 @@
     "codegen": "graph codegen",
     "build:mainnet": "yarn prepare:mainnet && graph build",
     "build:fantom": "yarn prepare:fantom && graph build",
+    "build:arbitrum": "yarn prepare:arbitrum && graph build",
     "thegraph:deploy:mainnet": "yarn build:mainnet && graph deploy --node https://api.thegraph.com/deploy/ --ipfs https://api.thegraph.com/ipfs/ salazarguille/yearn-vaults-v2-subgraph-mainnet",
     "thegraph:deploy:fantom": "yarn build:fantom && graph deploy --node https://api.thegraph.com/deploy/ --ipfs https://api.thegraph.com/ipfs/ yearn/yearn-vaults-v2-fantom",
+    "thegraph:deploy:arbitrum": "yarn build:arbitrum && graph deploy --node https://api.thegraph.com/deploy/ --ipfs https://api.thegraph.com/ipfs/ yearn/yearn-vaults-v2-arbitrum",
     "create-local": "graph create --node http://127.0.0.1:8020/ yearn-vaults-v2/subgraph",
     "remove-local": "graph remove --node http://127.0.0.1:8020/ yearn-vaults-v2/subgraph",
     "deploy-local": "yarn build:mainnet && graph deploy --node http://127.0.0.1:8020/ --ipfs http://localhost:5001 yearn-vaults-v2/subgraph",
     "prepare:mainnet": "mustache config/mainnet.json subgraph.template.yaml > subgraph.yaml",
     "prepare:fantom": "mustache config/fantom.json subgraph.template.yaml > subgraph.yaml",
+    "prepare:arbitrum": "mustache config/arbitrum.json subgraph.template.yaml > subgraph.yaml",
     "deploy:fantom": "yarn prepare:fantom && yarn build:fantom && yarn thegraph:deploy:fantom",
+    "deploy:arbitrum": "yarn prepare:arbitrum && yarn build:arbitrum && yarn thegraph:deploy:arbitrum",
     "release": "standard-version",
     "test": "graph test -v 0.2.3",
     "build:fixtures": "tsc -b && node ./tests/fixtureGenerator/out/main.js",
@@ -23,7 +27,8 @@
     "lint:fix": "sort-package-json && prettier --write ./**",
     "postinstall": "husky install",
     "prepublishOnly": "pinst --disable",
-    "postpublish": "pinst --enable"
+    "postpublish": "pinst --enable",
+    "clean": "rm -rf ./build && rm -rf ./tests/.bin"
   },
   "dependencies": {
     "@graphprotocol/graph-cli": "^0.23.0",

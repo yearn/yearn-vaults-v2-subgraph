@@ -13,13 +13,25 @@ import {
   createMockDepositCall,
   createMockWithdraw1Call,
 } from './util/vaultCalls';
-import { createMockAddStrategyV1Call } from './util/strategyCalls';
-import { createMockNewVaultEvent } from './util/vaultEvents';
+import {
+  createMockAddStrategyV1Event,
+  createMockDepositEvent,
+  createMockNewVaultEvent,
+  createMockUpdateManagementFeeEvent,
+  createMockUpdatePerformanceFeeEvent,
+  createMockUpdateRewardsEvent,
+  createMockWithdrawEvent,
+} from './util/vaultEvents';
 import {
   handleDeposit,
   handleWithdrawWithShares,
-  handleAddStrategy,
-  handleWithdraw,
+  handleStrategyAddedV1,
+  handleStrategyAddedV2,
+  handleWithdrawEvent,
+  handleDepositEvent,
+  handleUpdatePerformanceFee,
+  handleUpdateManagementFee,
+  handleUpdateRewards,
 } from '../src/mappings/vaultMappings';
 import { CreateMockUSDCVault_1 } from './fixtures/CreateMockUSDCVault_1';
 import { AddStrategyToUSDCVault_2 } from './fixtures/AddStrategyToUSDCVault_2';
@@ -30,7 +42,12 @@ import {
   Vault as VaultSchema,
   Deposit as DepositSchema,
   Strategy as StrategySchema,
+  VaultUpdate as VaultUpdateSchema,
 } from '../generated/schema';
+import { validateDepositStateTransition } from './assertations/vaultDeposit';
+import { validateWithdrawalStateTransition } from './assertations/vaultWithdraw';
+import { createMockedFunction } from 'matchstick-as';
+import { defaults } from './default';
 
 let registry_address = Address.fromString(
   '0xa0c1a2ea0a861a967d9d0ffe2ae4012c2e053804'
@@ -67,7 +84,222 @@ test('Can create a Vault entity via NewVault event', () => {
   );
 });
 
-test('Can add a strategy to a vault using handleAddStrategyV1 (call)', () => {
+test('Can perform an initial deposit into a Vault using a deposit1 (call)', () => {
+  DepositToVaultWithSpecAmount_3.mockChainState();
+  // from DepositToVaultWithSpecAmount_3
+  let depositor = DepositToVaultWithSpecAmount_3.DepositorAddress;
+  let vaultAddress = DepositToVaultWithSpecAmount_3.VaultAddress;
+  let wantAddress = DepositToVaultWithSpecAmount_3.WantTokenAddress;
+  let amount = '79056085';
+  let txnHash =
+    '0xc1c33bd1a42e6c57134275be180376ef79d4e3b5a09162640ea3d01fb96e8ce6';
+
+  let mockCall = createMockDepositCall(
+    Bytes.fromByteArray(ByteArray.fromHexString(txnHash)),
+    Address.fromString(vaultAddress),
+    Address.fromString(depositor),
+    BigInt.fromString(amount)
+  );
+  handleDeposit(mockCall);
+
+  // @ts-ignore
+  let pricePerShare = BigInt.fromString('10').pow(u8(6));
+  validateDepositStateTransition(
+    depositor,
+    vaultAddress,
+    wantAddress,
+    txnHash,
+    amount,
+    amount,
+    pricePerShare.toString()
+  );
+});
+
+test('Can perform a withdrawl from a Vault using withdraw (amount) (call)', () => {
+  WithdrawFromVaultWithSpecAmount_4.mockChainState();
+  let vaultAddress = WithdrawFromVaultWithSpecAmount_4.VaultAddress;
+  let depositor = WithdrawFromVaultWithSpecAmount_4.DepositorAddress;
+  let txnHash =
+    '0xfbe5fe8f992480569f67f96dc35af74dfd38b0c20cae2e7cd9d949d9629e997b';
+  let amount = '79056085';
+
+  let mockCall = createMockWithdraw1Call(
+    Bytes.fromByteArray(ByteArray.fromHexString(txnHash)),
+    Address.fromString(vaultAddress),
+    Address.fromString(depositor),
+    BigInt.fromString(amount),
+    BigInt.fromString(amount)
+  );
+  handleWithdrawWithShares(mockCall);
+
+  // @ts-ignore
+  let pricePerShare = BigInt.fromString('10').pow(u8(6));
+
+  validateWithdrawalStateTransition(
+    depositor,
+    vaultAddress,
+    txnHash,
+    amount,
+    amount,
+    pricePerShare.toString()
+  );
+});
+
+test('Can perform an initial deposit into a Vault using a deposit event', () => {
+  // setup the environment from scratch
+  clearStore();
+  createRegistryV1Entity(registry_address);
+  CreateMockUSDCVault_1.mockChainState();
+  AddStrategyToUSDCVault_2.mockChainState();
+  DepositToVaultWithSpecAmount_3.mockChainState();
+
+  let depositor = DepositToVaultWithSpecAmount_3.DepositorAddress;
+  let vaultAddress = DepositToVaultWithSpecAmount_3.VaultAddress;
+  let wantAddress = DepositToVaultWithSpecAmount_3.WantTokenAddress;
+  let amount = '79056085';
+  let txnHash =
+    '0xc1c33bd1a42e6c57134275be180376ef79d4e3b5a09162640ea3d01fb96e8ce6';
+
+  let mockEvent = createMockDepositEvent(
+    Bytes.fromByteArray(ByteArray.fromHexString(txnHash)),
+    Address.fromString(vaultAddress),
+    Address.fromString(depositor),
+    BigInt.fromString(amount),
+    BigInt.fromString(amount)
+  );
+
+  handleDepositEvent(mockEvent);
+
+  // @ts-ignore
+  let pricePerShare = BigInt.fromString('10').pow(u8(6));
+
+  validateDepositStateTransition(
+    depositor,
+    vaultAddress,
+    wantAddress,
+    txnHash,
+    amount,
+    amount,
+    pricePerShare.toString()
+  );
+});
+
+test('Can perform an initial withdraw from a Vault using a withdraw event', () => {
+  WithdrawFromVaultWithSpecAmount_4.mockChainState();
+  let vaultAddress = WithdrawFromVaultWithSpecAmount_4.VaultAddress;
+  let beneficiary = WithdrawFromVaultWithSpecAmount_4.DepositorAddress;
+  let txnHash =
+    '0xfbe5fe8f992480569f67f96dc35af74dfd38b0c20cae2e7cd9d949d9629e997b';
+  let amount = '79056085';
+
+  let mockEvent = createMockWithdrawEvent(
+    Bytes.fromByteArray(ByteArray.fromHexString(txnHash)),
+    Address.fromString(vaultAddress),
+    Address.fromString(beneficiary),
+    BigInt.fromString(amount),
+    BigInt.fromString(amount)
+  );
+
+  handleWithdrawEvent(mockEvent);
+
+  // @ts-ignore
+  let pricePerShare = BigInt.fromString('10').pow(u8(6));
+
+  validateWithdrawalStateTransition(
+    beneficiary,
+    vaultAddress,
+    txnHash,
+    amount,
+    amount,
+    pricePerShare.toString()
+  );
+});
+
+test('Deposit call handlers shouldnt fire if Vault apiVersion > 0.4.3', () => {
+  // setup the environment from scratch
+  clearStore();
+  createRegistryV1Entity(registry_address);
+  CreateMockUSDCVault_1.mockChainState();
+  AddStrategyToUSDCVault_2.mockChainState();
+  DepositToVaultWithSpecAmount_3.mockChainState();
+  let vaultAddress = DepositToVaultWithSpecAmount_3.VaultAddress;
+  // we need to override the Fixture's apiVersion to 0.4.4
+  createMockedFunction(
+    Address.fromString(vaultAddress),
+    'apiVersion',
+    'apiVersion():(string)' // @ts-ignore
+  ).returns([ethereum.Value.fromString('0.4.4')]);
+
+  let depositor = DepositToVaultWithSpecAmount_3.DepositorAddress;
+  let amount = '79056085';
+  let txnHash =
+    '0xc1c33bd1a42e6c57134275be180376ef79d4e3b5a09162640ea3d01fb96e8ce6';
+
+  let mockCall = createMockDepositCall(
+    Bytes.fromByteArray(ByteArray.fromHexString(txnHash)),
+    Address.fromString(vaultAddress),
+    Address.fromString(depositor),
+    BigInt.fromString(amount)
+  );
+  handleDeposit(mockCall);
+
+  let transactionHashId = txnHash
+    .concat('-')
+    .concat(defaults.bigInt.toString());
+  let depositId = depositor
+    .concat('-')
+    .concat(transactionHashId)
+    .concat('-')
+    .concat(defaults.bigInt.toString());
+  assert.notInStore('Deposit', depositId);
+});
+
+test('Withdraw call handlers shouldnt fire if Vault apiVersion > 0.4.3', () => {
+  // setup the environment from scratch
+  clearStore();
+  createRegistryV1Entity(registry_address);
+  CreateMockUSDCVault_1.mockChainState();
+  AddStrategyToUSDCVault_2.mockChainState();
+  DepositToVaultWithSpecAmount_3.mockChainState();
+  WithdrawFromVaultWithSpecAmount_4.mockChainState();
+  let vaultAddress = WithdrawFromVaultWithSpecAmount_4.VaultAddress;
+  // we need to override the Fixture's apiVersion to 0.4.4
+  createMockedFunction(
+    Address.fromString(vaultAddress),
+    'apiVersion',
+    'apiVersion():(string)' // @ts-ignore
+  ).returns([ethereum.Value.fromString('0.4.4')]);
+
+  let depositor = WithdrawFromVaultWithSpecAmount_4.DepositorAddress;
+  let amount = '79056085';
+  let txnHash =
+    '0xfbe5fe8f992480569f67f96dc35af74dfd38b0c20cae2e7cd9d949d9629e997b';
+
+  let mockCall = createMockWithdraw1Call(
+    Bytes.fromByteArray(ByteArray.fromHexString(txnHash)),
+    Address.fromString(vaultAddress),
+    Address.fromString(depositor),
+    BigInt.fromString(amount),
+    BigInt.fromString(amount)
+  );
+  handleWithdrawWithShares(mockCall);
+
+  let transactionHashId = txnHash
+    .concat('-')
+    .concat(defaults.bigInt.toString());
+  let withdrawlId = depositor
+    .concat('-')
+    .concat(transactionHashId)
+    .concat('-')
+    .concat(defaults.bigInt.toString());
+  assert.notInStore('Withdrawal', withdrawlId);
+});
+
+test('Can add a strategy to a vault using handleAddStrategyV1 (event)', () => {
+  // setup the environment from scratch
+  clearStore();
+  createRegistryV1Entity(registry_address);
+  CreateMockUSDCVault_1.mockChainState();
   AddStrategyToUSDCVault_2.mockChainState();
   let vaultAddress = AddStrategyToUSDCVault_2.VaultAddress;
   let strategyAddress = AddStrategyToUSDCVault_2.StrategyAddress;
@@ -76,315 +308,194 @@ test('Can add a strategy to a vault using handleAddStrategyV1 (call)', () => {
   let debtLimit = '9500';
   let rateLimit = '2000000000000';
   let performanceFee = '1000';
-  let mockCall = createMockAddStrategyV1Call(
+  let strategyName = 'StrategyGenericLevCompFarm';
+  let mockEvent = createMockAddStrategyV1Event(
     Address.fromString(strategyAddress),
     Address.fromString(vaultAddress),
     debtLimit,
     rateLimit,
     performanceFee
   );
-  handleAddStrategy(mockCall);
-
-  let strategy = StrategySchema.load(strategyAddress);
-  assert.assertNotNull(strategy);
-  log.info('[TEST] Strategy built successfully', []);
+  handleStrategyAddedV1(mockEvent);
 
   assert.fieldEquals('Strategy', strategyAddress, 'vault', vaultAddress);
+  assert.fieldEquals('Strategy', strategyAddress, 'name', strategyName);
+  assert.fieldEquals(
+    'Strategy',
+    strategyAddress,
+    'performanceFeeBps',
+    performanceFee
+  );
+  assert.fieldEquals('Strategy', strategyAddress, 'debtLimit', debtLimit);
+  assert.fieldEquals('Strategy', strategyAddress, 'rateLimit', rateLimit);
+  assert.fieldEquals('Strategy', strategyAddress, 'minDebtPerHarvest', '0');
+  assert.fieldEquals('Strategy', strategyAddress, 'maxDebtPerHarvest', '0');
 });
 
-test('Can perform an initial deposit into a Vault using a deposit1 (call)', () => {
-  DepositToVaultWithSpecAmount_3.mockChainState();
-  // from DepositToVaultWithSpecAmount_3
-  let depositor = DepositToVaultWithSpecAmount_3.DepositorAddress;
-  let vaultAddress = DepositToVaultWithSpecAmount_3.VaultAddress;
-  let wantAddress = DepositToVaultWithSpecAmount_3.WantTokenAddress;
-  let sharesMinted = '79056085';
-  let txnHash =
-    '0xc1c33bd1a42e6c57134275be180376ef79d4e3b5a09162640ea3d01fb96e8ce6';
+test('Test UpdatePerformanceFeeEvent', () => {
+  // setup environment from scratch
+  clearStore();
+  CreateMockUSDCVault_1.mockChainState();
+  let vaultAddress = CreateMockUSDCVault_1.VaultAddress;
+  let wantTokenAddress = CreateMockUSDCVault_1.WantTokenAddress;
+  let apiVersion = '0.3.0';
 
-  let mockCall = createMockDepositCall(
-    Bytes.fromByteArray(ByteArray.fromHexString(txnHash)),
+  let mockEvent = createMockNewVaultEvent(
+    Address.fromString(wantTokenAddress),
+    1,
     Address.fromString(vaultAddress),
-    Address.fromString(depositor),
-    BigInt.fromString(sharesMinted)
+    apiVersion
   );
-  handleDeposit(mockCall);
+  handleNewVaultInner(registry_address, mockEvent);
 
-  // note: there's an awful lot of asserts that need to be made to verify all of the entities were generated correctly. there might be a way to break this up to verify individual entity components so we don't need 200 loc to validate each test.
-  assert.fieldEquals('Account', depositor, 'id', depositor);
+  // By default, performance fee is 1000 bps. Let's override it for this test.
+  let performanceFee = '500';
+  createMockedFunction(
+    Address.fromString('0x5f18c75abdae578b483e5f43f12a39cf75b973a9'),
+    'performanceFee',
+    'performanceFee():(uint256)'
+  ).returns([
+    // @ts-ignore
+    ethereum.Value.fromUnsignedBigInt(BigInt.fromString(performanceFee)),
+  ]);
+  // end of environment setup
 
-  // Verify an AccountPosition exists and has the correct balances
-  let positionId = depositor.concat('-').concat(vaultAddress);
-  assert.fieldEquals('AccountVaultPosition', positionId, 'account', depositor);
+  let mockPerfFeeUpdate = createMockUpdatePerformanceFeeEvent(
+    vaultAddress,
+    performanceFee
+  );
+  handleUpdatePerformanceFee(mockPerfFeeUpdate);
 
-  // todo: get from chain?
-  let pricePerShare = BigInt.fromString('10').pow(u8(6));
+  assert.fieldEquals(
+    'Vault',
+    vaultAddress,
+    'performanceFeeBps',
+    performanceFee
+  );
+  // grab latest update and make sure it has the correct fee
+  let vaultEntity = VaultSchema.load(vaultAddress!);
+  assert.assertNotNull(vaultEntity);
+  let latestUpdateId = vaultEntity!.latestUpdate;
+  assert.assertNotNull(latestUpdateId);
 
-  assert.fieldEquals('AccountVaultPosition', positionId, 'account', depositor);
-  assert.fieldEquals('AccountVaultPosition', positionId, 'vault', vaultAddress);
-  assert.fieldEquals('AccountVaultPosition', positionId, 'token', wantAddress);
-  assert.fieldEquals(
-    'AccountVaultPosition',
-    positionId,
-    'balanceShares',
-    sharesMinted
-  );
-  assert.fieldEquals(
-    'AccountVaultPosition',
-    positionId,
-    'balanceTokens',
-    sharesMinted
-  );
-
-  // Verify VaultPositionUpdate exists and is correct
-  // todo: get newOrder from transaction
-  let newOrder = '0';
-  let positionUpdateId = depositor
-    .concat('-')
-    .concat(vaultAddress.concat('-').concat(newOrder));
-  assert.fieldEquals(
-    'AccountVaultPosition',
-    positionId,
-    'latestUpdate',
-    positionUpdateId
-  );
-  assert.fieldEquals(
-    'AccountVaultPositionUpdate',
-    positionUpdateId,
-    'id',
-    positionUpdateId
-  );
-  assert.fieldEquals(
-    'AccountVaultPositionUpdate',
-    positionUpdateId,
-    'account',
-    depositor
-  );
-  assert.fieldEquals(
-    'AccountVaultPositionUpdate',
-    positionUpdateId,
-    'accountVaultPosition',
-    positionId
-  );
-  assert.fieldEquals(
-    'AccountVaultPositionUpdate',
-    positionUpdateId,
-    'deposits',
-    sharesMinted
-  );
-  assert.fieldEquals(
-    'AccountVaultPositionUpdate',
-    positionUpdateId,
-    'withdrawals',
-    '0'
-  );
-  assert.fieldEquals(
-    'AccountVaultPositionUpdate',
-    positionUpdateId,
-    'sharesMinted',
-    sharesMinted
-  );
-  assert.fieldEquals(
-    'AccountVaultPositionUpdate',
-    positionUpdateId,
-    'sharesBurnt',
-    '0'
-  );
-  assert.fieldEquals(
-    'AccountVaultPositionUpdate',
-    positionUpdateId,
-    'sharesSent',
-    '0'
-  );
-  assert.fieldEquals(
-    'AccountVaultPositionUpdate',
-    positionUpdateId,
-    'sharesReceived',
-    '0'
-  );
-  assert.fieldEquals(
-    'AccountVaultPositionUpdate',
-    positionUpdateId,
-    'tokensSent',
-    '0'
-  );
-  assert.fieldEquals(
-    'AccountVaultPositionUpdate',
-    positionUpdateId,
-    'tokensReceived',
-    '0'
-  );
-  assert.fieldEquals(
-    'AccountVaultPositionUpdate',
-    positionUpdateId,
-    'balanceShares',
-    sharesMinted
-  );
-
-  // Verify VaultUpdate
-  let transactionIndex = '1'; // todo: get from transaction
-  let logIndex = '1'; // todo: get from transaction
-  // from _getOrCreateTransaction
-  let transactionHashId = txnHash.concat('-').concat(logIndex);
-  // from buildIdFromVaultAndTransaction
-  let vaultUpdateId = vaultAddress
-    .concat('-')
-    .concat(transactionHashId.concat('-').concat(transactionIndex));
-
-  assert.fieldEquals('VaultUpdate', vaultUpdateId, 'id', vaultUpdateId);
   assert.fieldEquals(
     'VaultUpdate',
-    vaultUpdateId,
-    'transaction',
-    transactionHashId
+    latestUpdateId!,
+    'newPerformanceFee',
+    performanceFee
   );
-  assert.fieldEquals('VaultUpdate', vaultUpdateId, 'vault', vaultAddress);
+  // make management fee isn't impacted
   assert.fieldEquals(
     'VaultUpdate',
-    vaultUpdateId,
-    'tokensDeposited',
-    sharesMinted
+    latestUpdateId!,
+    'newManagementFee',
+    'null'
   );
-  assert.fieldEquals('VaultUpdate', vaultUpdateId, 'tokensWithdrawn', '0');
-  assert.fieldEquals(
-    'VaultUpdate',
-    vaultUpdateId,
-    'sharesMinted',
-    sharesMinted
-  );
-  assert.fieldEquals('VaultUpdate', vaultUpdateId, 'sharesBurnt', '0');
-  assert.fieldEquals(
-    'VaultUpdate',
-    vaultUpdateId,
-    'pricePerShare',
-    pricePerShare.toString()
-  );
-  assert.fieldEquals('VaultUpdate', vaultUpdateId, 'totalFees', '0');
-  assert.fieldEquals('VaultUpdate', vaultUpdateId, 'managementFees', '0');
-  assert.fieldEquals('VaultUpdate', vaultUpdateId, 'performanceFees', '0');
-  assert.fieldEquals('VaultUpdate', vaultUpdateId, 'returnsGenerated', '0');
-
-  assert.fieldEquals('Vault', vaultAddress, 'latestUpdate', vaultUpdateId);
-
-  // Verify Deposit
-  // from deposit.buildIdFromAccountHashAndIndex
-  let depositId = depositor
-    .concat('-')
-    .concat(transactionHashId)
-    .concat('-')
-    .concat(transactionIndex);
-  assert.fieldEquals('Deposit', depositId, 'id', depositId);
-  assert.fieldEquals('Deposit', depositId, 'account', depositor);
-  assert.fieldEquals('Deposit', depositId, 'vault', vaultAddress);
-  assert.fieldEquals('Deposit', depositId, 'tokenAmount', sharesMinted);
-  assert.fieldEquals('Deposit', depositId, 'sharesMinted', sharesMinted);
-  assert.fieldEquals('Deposit', depositId, 'transaction', transactionHashId);
 });
 
-test('Can perform a withdrawl from a Vault using withdraw (amount) (call)', () => {
-  WithdrawFromVaultWithSpecAmount_4.mockChainState();
-  let vaultAddress = WithdrawFromVaultWithSpecAmount_4.VaultAddress;
-  let depositor = WithdrawFromVaultWithSpecAmount_4.DepositorAddress;
-  let wantAddress = WithdrawFromVaultWithSpecAmount_4.WantTokenAddress;
-  let txnHash =
-    '0xfbe5fe8f992480569f67f96dc35af74dfd38b0c20cae2e7cd9d949d9629e997b';
-  let sharesBurned = '79056085';
+test('Test UpdateManagementFeeEvent', () => {
+  // setup environment from scratch
+  clearStore();
+  CreateMockUSDCVault_1.mockChainState();
+  let vaultAddress = CreateMockUSDCVault_1.VaultAddress;
+  let wantTokenAddress = CreateMockUSDCVault_1.WantTokenAddress;
+  let apiVersion = '0.3.0';
 
-  let mockCall = createMockWithdraw1Call(
-    Bytes.fromByteArray(ByteArray.fromHexString(txnHash)),
+  let mockEvent = createMockNewVaultEvent(
+    Address.fromString(wantTokenAddress),
+    1,
     Address.fromString(vaultAddress),
-    Address.fromString(depositor),
-    BigInt.fromString(sharesBurned),
-    BigInt.fromString(sharesBurned)
+    apiVersion
   );
-  handleWithdrawWithShares(mockCall);
+  handleNewVaultInner(registry_address, mockEvent);
 
-  let positionId = depositor.concat('-').concat(vaultAddress);
-  assert.fieldEquals('AccountVaultPosition', positionId, 'balanceShares', '0');
-  assert.fieldEquals('AccountVaultPosition', positionId, 'balanceTokens', '0');
-  // todo: The AccountVaultPosition.balanceProfit field appears to returning inaccurate results, so cannot be tested.
-  /*
-  assert.fieldEquals(
-    'AccountVaultPosition',
-    positionId,
-    'balanceProfit',
-    "0"
+  // By default, management fee is 200 bps. Let's override it for this test.
+  let managementFee = '100';
+  createMockedFunction(
+    Address.fromString(vaultAddress),
+    'managementFee',
+    'managementFee():(uint256)'
+  ).returns([
+    // @ts-ignore
+    ethereum.Value.fromUnsignedBigInt(BigInt.fromString(managementFee)),
+  ]);
+  // end of environment setup
+
+  let mockManagementFeeUpdate = createMockUpdateManagementFeeEvent(
+    vaultAddress,
+    managementFee
   );
-  */
+  handleUpdateManagementFee(mockManagementFeeUpdate);
 
-  // Verify VaultUpdate
-  let transactionIndex = '1'; // todo: get from transaction
-  let logIndex = '1'; // todo: get from transaction
-  // from _getOrCreateTransaction
-  let transactionHashId = txnHash.concat('-').concat(logIndex);
-  // from buildIdFromVaultAndTransaction
-  let vaultUpdateId = vaultAddress
-    .concat('-')
-    .concat(transactionHashId.concat('-').concat(transactionIndex));
-  // todo: get from chain?
-  let pricePerShare = BigInt.fromString('10').pow(u8(6));
+  assert.fieldEquals('Vault', vaultAddress, 'managementFeeBps', managementFee);
+  // grab latest update and make sure it has the correct fee
+  let vaultEntity = VaultSchema.load(vaultAddress!);
+  assert.assertNotNull(vaultEntity);
+  let latestUpdateId = vaultEntity!.latestUpdate;
+  assert.assertNotNull(latestUpdateId);
 
-  assert.fieldEquals('VaultUpdate', vaultUpdateId, 'id', vaultUpdateId);
   assert.fieldEquals(
     'VaultUpdate',
-    vaultUpdateId,
-    'transaction',
-    transactionHashId
+    latestUpdateId!,
+    'newManagementFee',
+    managementFee
   );
-  assert.fieldEquals('VaultUpdate', vaultUpdateId, 'vault', vaultAddress);
-  assert.fieldEquals('VaultUpdate', vaultUpdateId, 'tokensDeposited', '0');
+  // make perf fee isn't impacted
   assert.fieldEquals(
     'VaultUpdate',
-    vaultUpdateId,
-    'tokensWithdrawn',
-    sharesBurned
+    latestUpdateId!,
+    'newPerformanceFee',
+    'null'
   );
-  assert.fieldEquals('VaultUpdate', vaultUpdateId, 'sharesMinted', '0');
-  assert.fieldEquals('VaultUpdate', vaultUpdateId, 'sharesBurnt', sharesBurned);
+});
+
+test('Test UpdateRewardsEvent', () => {
+  // setup environment from scratch
+  clearStore();
+  CreateMockUSDCVault_1.mockChainState();
+  let vaultAddress = CreateMockUSDCVault_1.VaultAddress;
+  let wantTokenAddress = CreateMockUSDCVault_1.WantTokenAddress;
+  let apiVersion = '0.3.0';
+
+  let mockEvent = createMockNewVaultEvent(
+    Address.fromString(wantTokenAddress),
+    1,
+    Address.fromString(vaultAddress),
+    apiVersion
+  );
+  handleNewVaultInner(registry_address, mockEvent);
+
+  // By default, the rewards address is already set. Must override it for testing
+  let newRewardsAddress = '0x000000000000000000000000000000000000dead';
+  createMockedFunction(
+    Address.fromString(vaultAddress),
+    'rewards',
+    'rewards():(address)'
+  ).returns([
+    // @ts-ignore
+    ethereum.Value.fromAddress(Address.fromString(newRewardsAddress)),
+  ]);
+  // end of environment setup
+
+  let mockRewardsUpdate = createMockUpdateRewardsEvent(
+    vaultAddress,
+    newRewardsAddress
+  );
+  handleUpdateRewards(mockRewardsUpdate);
+
+  assert.fieldEquals('Vault', vaultAddress, 'rewards', newRewardsAddress);
+  // grab latest update and make sure it has the correct fee
+  let vaultEntity = VaultSchema.load(vaultAddress!);
+  assert.assertNotNull(vaultEntity);
+  let latestUpdateId = vaultEntity!.latestUpdate;
+  assert.assertNotNull(latestUpdateId);
+
   assert.fieldEquals(
     'VaultUpdate',
-    vaultUpdateId,
-    'pricePerShare',
-    pricePerShare.toString()
+    latestUpdateId!,
+    'newRewards',
+    newRewardsAddress
   );
-  assert.fieldEquals('VaultUpdate', vaultUpdateId, 'totalFees', '0');
-  assert.fieldEquals('VaultUpdate', vaultUpdateId, 'managementFees', '0');
-  assert.fieldEquals('VaultUpdate', vaultUpdateId, 'performanceFees', '0');
-  assert.fieldEquals('VaultUpdate', vaultUpdateId, 'returnsGenerated', '0');
-
-  // todo: get newOrder from transaction
-  let newOrder = '1';
-  let positionUpdateId = depositor
-    .concat('-')
-    .concat(vaultAddress.concat('-').concat(newOrder));
-
-  assert.fieldEquals(
-    'AccountVaultPositionUpdate',
-    positionUpdateId,
-    'sharesBurnt',
-    sharesBurned
-  );
-  assert.fieldEquals(
-    'AccountVaultPositionUpdate',
-    positionUpdateId,
-    'balanceShares',
-    '0'
-  );
-  assert.fieldEquals(
-    'AccountVaultPositionUpdate',
-    positionUpdateId,
-    'withdrawals',
-    sharesBurned
-  );
-
-  let withdrawlId = depositor
-    .concat('-')
-    .concat(transactionHashId)
-    .concat('-')
-    .concat(transactionIndex);
-  assert.fieldEquals('Withdrawal', withdrawlId, 'id', withdrawlId);
-  assert.fieldEquals('Withdrawal', withdrawlId, 'tokenAmount', sharesBurned);
-  assert.fieldEquals('Withdrawal', withdrawlId, 'sharesBurnt', sharesBurned);
 });
 
 clearStore();

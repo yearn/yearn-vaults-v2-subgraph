@@ -1,6 +1,9 @@
 specVersion: 0.0.3
 schema:
   file: ./schema.graphql
+graft:
+  base: QmXJ37q5cW1sP21hNoujhN7hsidKneY3Td75jhEqoR9Wzo
+  block: 34272295
 dataSources:
   # 1. Registry
   - kind: ethereum/contract

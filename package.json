@@ -33,7 +33,7 @@
   "dependencies": {
     "@graphprotocol/graph-cli": "^0.23.0",
     "@graphprotocol/graph-ts": "^0.23.0",
-    "matchstick-as": "^0.2.0",
+    "matchstick-as": "0.2.3",
     "mustache": "4.1.0",
     "typescript": "^4.5.2",
     "web3-eth": "^1.6.1"

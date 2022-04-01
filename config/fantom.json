@@ -83,5 +83,9 @@
     }
   ],
 
-  "vaultsWithPreregisteredStrategies": []
+  "vaultsWithPreregisteredStrategies": [],
+
+  "graftEnabled": true,
+  "graftBase": "QmW4gbbdEcVB8nMzJB6jwUKbXESb9Gcw5ZmjNtto6AszPv",
+  "graftBlock": "34272295"
 }

@@ -1,6 +1,11 @@
 specVersion: 0.0.3
 schema:
   file: ./schema.graphql
+{{#graftEnabled}}
+graft:
+  base: {{graftBase}}
+  block: {{graftBlock}}
+{{/graftEnabled}}
 dataSources:
   # 1. Registry
   - kind: ethereum/contract

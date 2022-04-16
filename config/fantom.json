@@ -83,5 +83,9 @@
     }
   ],
 
-  "vaultsWithPreregisteredStrategies": []
+  "vaultsWithPreregisteredStrategies": [],
+
+  "graftEnabled": false,
+  "graftBase": "subgraph_deployment_id",
+  "graftBlock": "0"
 }

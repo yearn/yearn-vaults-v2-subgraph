@@ -16,6 +16,7 @@ import {
   ARB_MAINNET_NETWORK,
   ARB_MAINNET_USDC_ORACLE_ADDRESS,
   ARB_MAINNET_CALCULATIONS_SUSHI_SWAP_ADDRESS,
+  FTM_MAINNET_CALCULATIONS_CURVE_ADDRESS,
 } from '../constants';
 
 function getSushiSwapCalculationsAddress(network: string): Address {
@@ -49,7 +50,7 @@ function getCurveCalculationsAddress(network: string): Address {
   let map = new Map<string, string>();
   map.set(ETH_MAINNET_NETWORK, ETH_MAINNET_CALCULATIONS_CURVE_ADDRESS);
   // Note: Curve is not present in Fantom, so we use Spooky Swap.
-  map.set(FTM_MAINNET_NETWORK, FTM_MAINNET_CALCULATIONS_SPOOKY_SWAP_ADDRESS);
+  map.set(FTM_MAINNET_NETWORK, FTM_MAINNET_CALCULATIONS_CURVE_ADDRESS);
   let address = changetype<Address>(Address.fromHexString(map.get(network)));
   log.info('Getting Curve Calculations address {} in {}.', [
     address.toHexString(),

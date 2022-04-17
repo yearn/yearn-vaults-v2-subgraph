@@ -159,6 +159,8 @@ dataSources:
           file: ./abis/Oracle.json
         - name: CalculationsCurve
           file: ./abis/CalculationsCurve.json
+        - name: CalculationsCurve_v0_8_7
+          file: ./abis/CalculationsCurve_v0_8_7.json
         - name: CalculationsSushiSwap
           file: ./abis/CalculationsSushiSwap.json
       eventHandlers:
@@ -198,8 +200,8 @@ dataSources:
           handler: handleDepositWithAmount
         - function: deposit(uint256,address)
           handler: handleDepositWithAmountAndRecipient
-        - function: withdraw()
-          handler: handleWithdraw
+        #- function: withdraw()
+        #  handler: handleWithdraw
         - function: withdraw(uint256)
           handler: handleWithdrawWithShares
         - function: withdraw(uint256,address)
@@ -245,6 +247,8 @@ templates:
           file: ./abis/Oracle.json
         - name: CalculationsCurve
           file: ./abis/CalculationsCurve.json
+        - name: CalculationsCurve_v0_8_7
+          file: ./abis/CalculationsCurve_v0_8_7.json
         - name: CalculationsSushiSwap
           file: ./abis/CalculationsSushiSwap.json
       eventHandlers:
@@ -286,8 +290,8 @@ templates:
           handler: handleDepositWithAmount
         - function: deposit(uint256,address)
           handler: handleDepositWithAmountAndRecipient
-        - function: withdraw()
-          handler: handleWithdraw
+        #- function: withdraw()
+        #  handler: handleWithdraw
         - function: withdraw(uint256)
           handler: handleWithdrawWithShares
         - function: withdraw(uint256,address)

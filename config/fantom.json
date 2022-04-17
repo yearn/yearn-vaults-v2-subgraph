@@ -85,7 +85,7 @@
 
   "vaultsWithPreregisteredStrategies": [],
 
-  "graftEnabled": false,
-  "graftBase": "subgraph_deployment_id",
-  "graftBlock": "0"
+  "graftEnabled": true,
+  "graftBase": "QmckvXhAHz7bJXhYC4bLQXtzdjqNFC3QvBjf1yyVFCmujf",
+  "graftBlock": "21090100"
 }

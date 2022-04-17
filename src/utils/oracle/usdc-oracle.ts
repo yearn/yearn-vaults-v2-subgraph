@@ -1,23 +1,21 @@
 import { Address, BigInt, log, dataSource } from '@graphprotocol/graph-ts';
 import { Oracle as OracleContract } from '../../../generated/Registry/Oracle';
 import { Token } from '../../../generated/schema';
-import { CalculationsCurve as CalculationsCurveContract } from '../../../generated/templates/Vault/CalculationsCurve';
 import { CalculationsSushiSwap as CalculationsSushiSwapContract } from '../../../generated/templates/Vault/CalculationsSushiSwap';
 import {
   BIGINT_ZERO,
-  ETH_MAINNET_CALCULATIONS_CURVE_ADDRESS,
   ETH_MAINNET_CALCULATIONS_SUSHI_SWAP_ADDRESS,
   ETH_MAINNET_NETWORK,
   FTM_MAINNET_NETWORK,
   ETH_MAINNET_USDC_ORACLE_ADDRESS,
   FTM_MAINNET_CALCULATIONS_SUSHI_SWAP_ADDRESS,
   FTM_MAINNET_USDC_ORACLE_ADDRESS,
-  FTM_MAINNET_CALCULATIONS_SPOOKY_SWAP_ADDRESS,
   ARB_MAINNET_NETWORK,
   ARB_MAINNET_USDC_ORACLE_ADDRESS,
   ARB_MAINNET_CALCULATIONS_SUSHI_SWAP_ADDRESS,
-  FTM_MAINNET_CALCULATIONS_CURVE_ADDRESS,
 } from '../constants';
+import { getCurveCalculations } from './curve';
+import { YShareOracle } from './yShare';
 
 function getSushiSwapCalculationsAddress(network: string): Address {
   let map = new Map<string, string>();
@@ -25,10 +23,6 @@ function getSushiSwapCalculationsAddress(network: string): Address {
   map.set(FTM_MAINNET_NETWORK, FTM_MAINNET_CALCULATIONS_SUSHI_SWAP_ADDRESS);
   map.set(ARB_MAINNET_NETWORK, ARB_MAINNET_CALCULATIONS_SUSHI_SWAP_ADDRESS);
   let address = changetype<Address>(Address.fromHexString(map.get(network)));
-  log.info('Getting SushiSwap Calculations address {} in {}.', [
-    address.toHexString(),
-    network,
-  ]);
   return address;
 }
 
@@ -39,23 +33,6 @@ function getOracleCalculatorAddress(network: string): Address {
   map.set(FTM_MAINNET_NETWORK, FTM_MAINNET_USDC_ORACLE_ADDRESS);
   map.set(ARB_MAINNET_NETWORK, ARB_MAINNET_USDC_ORACLE_ADDRESS);
   let address = changetype<Address>(Address.fromHexString(map.get(network)));
-  log.info('Getting Oracle Calculations address {} in {}.', [
-    address.toHexString(),
-    network,
-  ]);
-  return address;
-}
-
-function getCurveCalculationsAddress(network: string): Address {
-  let map = new Map<string, string>();
-  map.set(ETH_MAINNET_NETWORK, ETH_MAINNET_CALCULATIONS_CURVE_ADDRESS);
-  // Note: Curve is not present in Fantom, so we use Spooky Swap.
-  map.set(FTM_MAINNET_NETWORK, FTM_MAINNET_CALCULATIONS_CURVE_ADDRESS);
-  let address = changetype<Address>(Address.fromHexString(map.get(network)));
-  log.info('Getting Curve Calculations address {} in {}.', [
-    address.toHexString(),
-    network,
-  ]);
   return address;
 }
 
@@ -64,11 +41,6 @@ function getSushiSwapCalculations(): CalculationsSushiSwapContract {
   return CalculationsSushiSwapContract.bind(
     getSushiSwapCalculationsAddress(network)
   );
-}
-
-function getCurveCalculations(): CalculationsCurveContract {
-  let network = dataSource.network();
-  return CalculationsCurveContract.bind(getCurveCalculationsAddress(network));
 }
 
 function getOracleCalculator(): OracleContract {
@@ -85,7 +57,23 @@ export function usdcPrice(token: Token, tokenAmount: BigInt): BigInt {
   );
   if (oracleCalculatorPrice.notEqual(BIGINT_ZERO)) {
     return oracleCalculatorPrice;
+  } else {
+    log.info(
+      '[TokenPrice] Yearn-lens oracle did not have token price for {} {}',
+      [tokenAddress.toHexString(), tokenAmount.toString()]
+    );
   }
+
+  let ppsCalculatorPrice = getTokenPriceFromPPS(token, tokenAmount);
+  if (ppsCalculatorPrice.notEqual(BIGINT_ZERO)) {
+    return ppsCalculatorPrice;
+  } else {
+    log.info(
+      '[TokenPrice] PricePerShare oracle did not have token price for {} {}',
+      [tokenAddress.toHexString(), tokenAmount.toString()]
+    );
+  }
+
   let sushiSwapCalculatorPrice = getTokenPriceFromSushiSwap(
     tokenAddress,
     tokenAmount,
@@ -93,6 +81,11 @@ export function usdcPrice(token: Token, tokenAmount: BigInt): BigInt {
   );
   if (sushiSwapCalculatorPrice.notEqual(BIGINT_ZERO)) {
     return sushiSwapCalculatorPrice;
+  } else {
+    log.info(
+      '[TokenPrice] Sushiswap oracle did not have a token price for {}',
+      [tokenAddress.toHexString()]
+    );
   }
   let curveCalculatorPrice = getTokenPriceFromCurve(
     tokenAddress,
@@ -102,7 +95,7 @@ export function usdcPrice(token: Token, tokenAmount: BigInt): BigInt {
   if (curveCalculatorPrice.notEqual(BIGINT_ZERO)) {
     return curveCalculatorPrice;
   }
-  log.warning(
+  log.error(
     '[TokenPrice] Cannot get token {} / {} price from calculators. Amount {}',
     [tokenAddress.toHexString(), decimals.toString(), tokenAmount.toString()]
   );
@@ -171,6 +164,16 @@ function getTokenPriceFromOracle(
   return BIGINT_ZERO;
 }
 
+function getTokenPriceFromPPS(token: Token, amount: BigInt): BigInt {
+  let oracle = new YShareOracle();
+  let value = oracle.GetNormalizedValueUSDC(token, amount);
+  if (!value) {
+    return BIGINT_ZERO;
+  } else {
+    return value;
+  }
+}
+
 function getTokenPriceFromCurve(
   tokenAddress: Address,
   tokenAmount: BigInt,
@@ -181,22 +184,18 @@ function getTokenPriceFromCurve(
     tokenAddress.toHexString(),
   ]);
   if (calculator !== null) {
-    let pool = calculator.try_getPool(tokenAddress);
-    if (pool.reverted === false) {
+    let pool = calculator.GetPool(tokenAddress);
+    if (pool) {
       log.info('[TokenPrice] Getting token {} price from Curve.', [
         tokenAddress.toHexString(),
       ]);
-      let underlying = calculator.try_getUnderlyingCoinFromPool(pool.value);
-      if (underlying.reverted === false) {
-        return getTokenPriceFromSushiSwap(
-          underlying.value,
-          tokenAmount,
-          decimals
-        );
+      let underlying = calculator.GetUnderlyingCoinFromPool(pool);
+      if (underlying) {
+        return getTokenPriceFromSushiSwap(underlying, tokenAmount, decimals);
       } else {
         log.warning(
           "[TokenPrice] Cannot to get token {} price from Curve. 'getUnderlyingCoinFromPool({})' Call failed.",
-          [tokenAddress.toHexString(), pool.value.toString()]
+          [tokenAddress.toHexString(), pool.toString()]
         );
       }
     } else {

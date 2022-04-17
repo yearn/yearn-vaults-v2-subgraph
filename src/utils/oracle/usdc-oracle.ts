@@ -51,6 +51,17 @@ function getOracleCalculator(): OracleContract {
 export function usdcPrice(token: Token, tokenAmount: BigInt): BigInt {
   let tokenAddress = Address.fromString(token.id);
   let decimals = BigInt.fromI32(token.decimals);
+
+  let ppsCalculatorPrice = getTokenPriceFromPPS(token, tokenAmount);
+  if (ppsCalculatorPrice.notEqual(BIGINT_ZERO)) {
+    return ppsCalculatorPrice;
+  } else {
+    log.info(
+      '[TokenPrice] PricePerShare oracle did not have token price for {} {}',
+      [tokenAddress.toHexString(), tokenAmount.toString()]
+    );
+  }
+
   let oracleCalculatorPrice = getTokenPriceFromOracle(
     tokenAddress,
     tokenAmount
@@ -60,16 +71,6 @@ export function usdcPrice(token: Token, tokenAmount: BigInt): BigInt {
   } else {
     log.info(
       '[TokenPrice] Yearn-lens oracle did not have token price for {} {}',
-      [tokenAddress.toHexString(), tokenAmount.toString()]
-    );
-  }
-
-  let ppsCalculatorPrice = getTokenPriceFromPPS(token, tokenAmount);
-  if (ppsCalculatorPrice.notEqual(BIGINT_ZERO)) {
-    return ppsCalculatorPrice;
-  } else {
-    log.info(
-      '[TokenPrice] PricePerShare oracle did not have token price for {} {}',
       [tokenAddress.toHexString(), tokenAmount.toString()]
     );
   }

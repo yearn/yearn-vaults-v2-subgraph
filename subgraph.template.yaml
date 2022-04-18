@@ -200,8 +200,10 @@ dataSources:
           handler: handleDepositWithAmount
         - function: deposit(uint256,address)
           handler: handleDepositWithAmountAndRecipient
-        #- function: withdraw()
-        #  handler: handleWithdraw
+        {{^disableProblematicCallHandlers}}
+        - function: withdraw()
+          handler: handleWithdraw
+        {{/disableProblematicCallHandlers}}
         - function: withdraw(uint256)
           handler: handleWithdrawWithShares
         - function: withdraw(uint256,address)
@@ -290,8 +292,10 @@ templates:
           handler: handleDepositWithAmount
         - function: deposit(uint256,address)
           handler: handleDepositWithAmountAndRecipient
-        #- function: withdraw()
-        #  handler: handleWithdraw
+        {{^disableProblematicCallHandlers}}
+        - function: withdraw()
+          handler: handleWithdraw
+        {{/disableProblematicCallHandlers}}
         - function: withdraw(uint256)
           handler: handleWithdrawWithShares
         - function: withdraw(uint256,address)

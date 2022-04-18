@@ -85,7 +85,9 @@
 
   "vaultsWithPreregisteredStrategies": [],
 
-  "graftEnabled": true,
-  "graftBase": "QmdtVcAPCQNDf3BbtWc5m98X37brVd7J7MuHVE9qK3Kro3",
-  "graftBlock": "21363577"
+  "graftEnabled": false,
+  "graftBase": "subgraph_deployment_id",
+  "graftBlock": "0",
+
+  "disableProblematicCallHandlers": true
 }

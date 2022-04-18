@@ -50,5 +50,7 @@
 
   "graftEnabled": false,
   "graftBase": "subgraph_deployment_id",
-  "graftBlock": "0"
+  "graftBlock": "0",
+
+  "disableProblematicCallHandlers": false
 }

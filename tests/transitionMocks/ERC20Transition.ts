@@ -1,4 +1,4 @@
-import { BigInt } from '@graphprotocol/graph-ts';
+import { BigInt, log } from '@graphprotocol/graph-ts';
 import { MockBlock } from '../mappingParamBuilders/mockBlock';
 import { TokenStub } from '../stubs/tokenStateStub';
 import { handleTransfer } from '../../src/mappings/vaultMappings';
@@ -65,6 +65,7 @@ export class TransferERC20Transition {
       null,
       null
     );
+
     if (!skipTransferHandler) {
       handleTransfer(this.mockEvent.mock);
       MockBlock.IncrementBlock();

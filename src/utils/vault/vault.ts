@@ -398,12 +398,12 @@ export function transfer(
   from: Address,
   to: Address,
   amount: BigInt,
-  tokenAddress: Address,
+  wantTokenAddress: Address,
   shareAmount: BigInt,
   vaultAddress: Address,
   transaction: Transaction
 ): void {
-  let token = tokenLibrary.getOrCreateToken(tokenAddress);
+  let token = tokenLibrary.getOrCreateToken(wantTokenAddress);
   let shareToken = tokenLibrary.getOrCreateToken(vaultAddress);
   let fromAccount = accountLibrary.getOrCreate(from);
   let toAccount = accountLibrary.getOrCreate(to);

@@ -527,8 +527,9 @@ export function handleTransfer(event: TransferEvent): void {
     }
 
     log.info(
-      '[Vault mappings] Processing transfer: From: {} - To: {}. TX hash: {}',
+      '[Vault mappings] Processing transfer: Vault: {} From: {} - To: {}. TX hash: {}',
       [
+        event.address.toHexString(),
         event.params.sender.toHexString(),
         event.params.receiver.toHexString(),
         event.transaction.hash.toHexString(),

@@ -194,13 +194,13 @@ dataSources:
           handler: handleStrategyAddedV2
       {{#callHandlersEnabled}}
       callHandlers:
-        - function: deposit()
-          handler: handleDeposit
         - function: deposit(uint256)
           handler: handleDepositWithAmount
         - function: deposit(uint256,address)
           handler: handleDepositWithAmountAndRecipient
         {{^disableProblematicCallHandlers}}
+        - function: deposit()
+          handler: handleDeposit
         - function: withdraw()
           handler: handleWithdraw
         {{/disableProblematicCallHandlers}}
@@ -286,13 +286,13 @@ templates:
           handler: handleUpdateHealthCheck
       {{#callHandlersEnabled}}
       callHandlers:
-        - function: deposit()
-          handler: handleDeposit
         - function: deposit(uint256)
           handler: handleDepositWithAmount
         - function: deposit(uint256,address)
           handler: handleDepositWithAmountAndRecipient
         {{^disableProblematicCallHandlers}}
+        - function: deposit()
+          handler: handleDeposit
         - function: withdraw()
           handler: handleWithdraw
         {{/disableProblematicCallHandlers}}

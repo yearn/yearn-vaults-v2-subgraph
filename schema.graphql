@@ -448,7 +448,7 @@ type Strategy @entity {
   minDebtPerHarvest: BigInt!
   "Upper limit on the increase of debt since last harvest."
   maxDebtPerHarvest: BigInt!
-  "It is the current rate limit. It increases/decreases per block."
+  "It is the current rate limit. It increases/decreases per block. This field is currently only populated on strategy create"
   rateLimit: BigInt!
   "Defines the strategist's fee (basis points)."
   performanceFeeBps: BigInt!

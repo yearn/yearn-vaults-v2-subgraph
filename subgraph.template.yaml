@@ -308,6 +308,12 @@ templates:
           handler: handleUpdateGovernance
         - event: UpdateDepositLimit(uint256)
           handler: handleUpdateDepositLimit
+        - event: StrategyUpdateMinDebtPerHarvest(indexed address,uint256)
+          handler: handleStrategyUpdateMinDebtPerHarvest
+        - event: StrategyUpdateMaxDebtPerHarvest(indexed address,uint256)
+          handler: handleStrategyUpdateMaxDebtPerHarvest
+        - event: StrategyUpdatePerformanceFee(indexed address,uint256)
+          handler: handleStrategyUpdatePerformanceFee
       {{#callHandlersEnabled}}
       callHandlers:
         - function: deposit(uint256)

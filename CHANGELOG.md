@@ -24,6 +24,7 @@ All notable changes to the subgraph will be documented in this file.
 - Strategy.minDebtPerHarvest is now correctly updated
 - Strategy.maxDebtPerHarvest is now correctly updated
 - Strategy.performanceFeeBps is now correctly updated
+- Strategy.debtLimit is now correctly updated
 
 ### Fixed
 

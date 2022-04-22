@@ -1893,8 +1893,6 @@ export class Strategy extends Entity {
     this.set("performanceFeeBps", Value.fromBigInt(BigInt.zero()));
     this.set("apiVersion", Value.fromString(""));
     this.set("emergencyExit", Value.fromBoolean(false));
-    this.set("estimatedTotalAssets", Value.fromBigInt(BigInt.zero()));
-    this.set("isActive", Value.fromBoolean(false));
     this.set("keeper", Value.fromBytes(Bytes.empty()));
     this.set("strategist", Value.fromBytes(Bytes.empty()));
     this.set("rewards", Value.fromBytes(Bytes.empty()));
@@ -2127,24 +2125,6 @@ export class Strategy extends Entity {
 
   set emergencyExit(value: boolean) {
     this.set("emergencyExit", Value.fromBoolean(value));
-  }
-
-  get estimatedTotalAssets(): BigInt {
-    let value = this.get("estimatedTotalAssets");
-    return value!.toBigInt();
-  }
-
-  set estimatedTotalAssets(value: BigInt) {
-    this.set("estimatedTotalAssets", Value.fromBigInt(value));
-  }
-
-  get isActive(): boolean {
-    let value = this.get("isActive");
-    return value!.toBoolean();
-  }
-
-  set isActive(value: boolean) {
-    this.set("isActive", Value.fromBoolean(value));
   }
 
   get keeper(): Bytes {

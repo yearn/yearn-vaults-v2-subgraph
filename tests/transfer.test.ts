@@ -1,4 +1,4 @@
-import { assert, clearStore, test } from 'matchstick-as/assembly/index';
+import { assert, clearStore, log, test } from 'matchstick-as/assembly/index';
 import { CreateVaultTransition } from './transitionMocks/createVaultTransition';
 import { defaults } from './default';
 import { CreateStrategyTransition } from './transitionMocks/createStrategyTransition';
@@ -26,7 +26,7 @@ function prepareFeeTest(
 ): FeeTestInfo {
   clearStore();
   let beneficiary = defaults.senderAddress; // not really used in test, we just need assets in the vault
-  let vaultAssets = '100000000000000000000';
+  let vaultAssets = '1000000000000000000';
   let vault = CreateVaultTransition.DefaultVaultWithDepositedBalance(
     vaultAssets,
     beneficiary

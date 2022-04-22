@@ -13,7 +13,7 @@ All notable changes to the subgraph will be documented in this file.
   - governance
 - New Strategy entity fields added
   - apiVersion
-  - emergyencyExit
+  - emergencyExit
   - estimatedTotalAssets
   - isActive
   - keeper

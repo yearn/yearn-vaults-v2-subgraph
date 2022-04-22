@@ -416,7 +416,6 @@ export class Vault extends Entity {
     this.set("balanceTokens", Value.fromBigInt(BigInt.zero()));
     this.set("balanceTokensIdle", Value.fromBigInt(BigInt.zero()));
     this.set("balanceTokensInvested", Value.fromBigInt(BigInt.zero()));
-    this.set("tokensDepositLimit", Value.fromBigInt(BigInt.zero()));
     this.set("sharesSupply", Value.fromBigInt(BigInt.zero()));
     this.set("managementFeeBps", Value.fromI32(0));
     this.set("performanceFeeBps", Value.fromI32(0));
@@ -424,6 +423,11 @@ export class Vault extends Entity {
     this.set("isTemplateListening", Value.fromBoolean(false));
     this.set("activation", Value.fromBigInt(BigInt.zero()));
     this.set("apiVersion", Value.fromString(""));
+    this.set("guardian", Value.fromBytes(Bytes.empty()));
+    this.set("management", Value.fromBytes(Bytes.empty()));
+    this.set("governance", Value.fromBytes(Bytes.empty()));
+    this.set("availableDepositLimit", Value.fromBigInt(BigInt.zero()));
+    this.set("depositLimit", Value.fromBigInt(BigInt.zero()));
   }
 
   save(): void {
@@ -603,15 +607,6 @@ export class Vault extends Entity {
     this.set("balanceTokensInvested", Value.fromBigInt(value));
   }
 
-  get tokensDepositLimit(): BigInt {
-    let value = this.get("tokensDepositLimit");
-    return value!.toBigInt();
-  }
-
-  set tokensDepositLimit(value: BigInt) {
-    this.set("tokensDepositLimit", Value.fromBigInt(value));
-  }
-
   get sharesSupply(): BigInt {
     let value = this.get("sharesSupply");
     return value!.toBigInt();
@@ -691,6 +686,51 @@ export class Vault extends Entity {
       this.set("healthCheck", Value.fromString(<string>value));
     }
   }
+
+  get guardian(): Bytes {
+    let value = this.get("guardian");
+    return value!.toBytes();
+  }
+
+  set guardian(value: Bytes) {
+    this.set("guardian", Value.fromBytes(value));
+  }
+
+  get management(): Bytes {
+    let value = this.get("management");
+    return value!.toBytes();
+  }
+
+  set management(value: Bytes) {
+    this.set("management", Value.fromBytes(value));
+  }
+
+  get governance(): Bytes {
+    let value = this.get("governance");
+    return value!.toBytes();
+  }
+
+  set governance(value: Bytes) {
+    this.set("governance", Value.fromBytes(value));
+  }
+
+  get availableDepositLimit(): BigInt {
+    let value = this.get("availableDepositLimit");
+    return value!.toBigInt();
+  }
+
+  set availableDepositLimit(value: BigInt) {
+    this.set("availableDepositLimit", Value.fromBigInt(value));
+  }
+
+  get depositLimit(): BigInt {
+    let value = this.get("depositLimit");
+    return value!.toBigInt();
+  }
+
+  set depositLimit(value: BigInt) {
+    this.set("depositLimit", Value.fromBigInt(value));
+  }
 }
 
 export class VaultUpdate extends Entity {
@@ -711,6 +751,11 @@ export class VaultUpdate extends Entity {
     this.set("totalFees", Value.fromBigInt(BigInt.zero()));
     this.set("pricePerShare", Value.fromBigInt(BigInt.zero()));
     this.set("currentBalanceTokens", Value.fromBigInt(BigInt.zero()));
+    this.set("availableDepositLimit", Value.fromBigInt(BigInt.zero()));
+    this.set("depositLimit", Value.fromBigInt(BigInt.zero()));
+    this.set("guardian", Value.fromBytes(Bytes.empty()));
+    this.set("management", Value.fromBytes(Bytes.empty()));
+    this.set("governance", Value.fromBytes(Bytes.empty()));
   }
 
   save(): void {
@@ -921,6 +966,51 @@ export class VaultUpdate extends Entity {
     } else {
       this.set("newHealthCheck", Value.fromString(<string>value));
     }
+  }
+
+  get availableDepositLimit(): BigInt {
+    let value = this.get("availableDepositLimit");
+    return value!.toBigInt();
+  }
+
+  set availableDepositLimit(value: BigInt) {
+    this.set("availableDepositLimit", Value.fromBigInt(value));
+  }
+
+  get depositLimit(): BigInt {
+    let value = this.get("depositLimit");
+    return value!.toBigInt();
+  }
+
+  set depositLimit(value: BigInt) {
+    this.set("depositLimit", Value.fromBigInt(value));
+  }
+
+  get guardian(): Bytes {
+    let value = this.get("guardian");
+    return value!.toBytes();
+  }
+
+  set guardian(value: Bytes) {
+    this.set("guardian", Value.fromBytes(value));
+  }
+
+  get management(): Bytes {
+    let value = this.get("management");
+    return value!.toBytes();
+  }
+
+  set management(value: Bytes) {
+    this.set("management", Value.fromBytes(value));
+  }
+
+  get governance(): Bytes {
+    let value = this.get("governance");
+    return value!.toBytes();
+  }
+
+  set governance(value: Bytes) {
+    this.set("governance", Value.fromBytes(value));
   }
 }
 
@@ -1801,6 +1891,13 @@ export class Strategy extends Entity {
     this.set("maxDebtPerHarvest", Value.fromBigInt(BigInt.zero()));
     this.set("rateLimit", Value.fromBigInt(BigInt.zero()));
     this.set("performanceFeeBps", Value.fromBigInt(BigInt.zero()));
+    this.set("apiVersion", Value.fromString(""));
+    this.set("emergencyExit", Value.fromBoolean(false));
+    this.set("estimatedTotalAssets", Value.fromBigInt(BigInt.zero()));
+    this.set("isActive", Value.fromBoolean(false));
+    this.set("keeper", Value.fromBytes(Bytes.empty()));
+    this.set("strategist", Value.fromBytes(Bytes.empty()));
+    this.set("rewards", Value.fromBytes(Bytes.empty()));
   }
 
   save(): void {
@@ -2012,6 +2109,69 @@ export class Strategy extends Entity {
 
   set harvests(value: Array<string>) {
     this.set("harvests", Value.fromStringArray(value));
+  }
+
+  get apiVersion(): string {
+    let value = this.get("apiVersion");
+    return value!.toString();
+  }
+
+  set apiVersion(value: string) {
+    this.set("apiVersion", Value.fromString(value));
+  }
+
+  get emergencyExit(): boolean {
+    let value = this.get("emergencyExit");
+    return value!.toBoolean();
+  }
+
+  set emergencyExit(value: boolean) {
+    this.set("emergencyExit", Value.fromBoolean(value));
+  }
+
+  get estimatedTotalAssets(): BigInt {
+    let value = this.get("estimatedTotalAssets");
+    return value!.toBigInt();
+  }
+
+  set estimatedTotalAssets(value: BigInt) {
+    this.set("estimatedTotalAssets", Value.fromBigInt(value));
+  }
+
+  get isActive(): boolean {
+    let value = this.get("isActive");
+    return value!.toBoolean();
+  }
+
+  set isActive(value: boolean) {
+    this.set("isActive", Value.fromBoolean(value));
+  }
+
+  get keeper(): Bytes {
+    let value = this.get("keeper");
+    return value!.toBytes();
+  }
+
+  set keeper(value: Bytes) {
+    this.set("keeper", Value.fromBytes(value));
+  }
+
+  get strategist(): Bytes {
+    let value = this.get("strategist");
+    return value!.toBytes();
+  }
+
+  set strategist(value: Bytes) {
+    this.set("strategist", Value.fromBytes(value));
+  }
+
+  get rewards(): Bytes {
+    let value = this.get("rewards");
+    return value!.toBytes();
+  }
+
+  set rewards(value: Bytes) {
+    this.set("rewards", Value.fromBytes(value));
   }
 }
 

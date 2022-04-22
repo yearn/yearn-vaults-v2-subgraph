@@ -115,3 +115,4 @@ tests/.tools
 tests/.bin
 # matchstick-as
 .bin
+.vscode

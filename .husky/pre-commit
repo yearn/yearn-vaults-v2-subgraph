@@ -2,4 +2,10 @@
 . "$(dirname "$0")/_/husky.sh"
 
 yarn lint:check
+
+# just trying to make sure codegen can run successfully
+yarn codegen
+
+# clean up generated code so it doesnt mess up commits later
+yarn lint:fix
 yarn test

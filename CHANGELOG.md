@@ -11,16 +11,19 @@ All notable changes to the subgraph will be documented in this file.
   - depositLimit
   - guardian
   - governance
+  - management
 - New Strategy entity fields added
   - apiVersion
   - emergencyExit
-  - estimatedTotalAssets
-  - isActive
   - keeper
   - strategist
   - rewards
 
 ### Changed
+
+- Strategy.minDebtPerHarvest is now correctly updated
+- Strategy.maxDebtPerHarvest is now correctly updated
+- Strategy.performanceFeeBps is now correctly updated
 
 ### Fixed
 

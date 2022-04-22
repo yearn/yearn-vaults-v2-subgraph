@@ -350,6 +350,78 @@ export class UpdateManagementFee__Params {
   }
 }
 
+export class UpdateManagement extends ethereum.Event {
+  get params(): UpdateManagement__Params {
+    return new UpdateManagement__Params(this);
+  }
+}
+
+export class UpdateManagement__Params {
+  _event: UpdateManagement;
+
+  constructor(event: UpdateManagement) {
+    this._event = event;
+  }
+
+  get management(): Address {
+    return this._event.parameters[0].value.toAddress();
+  }
+}
+
+export class UpdateGuardian extends ethereum.Event {
+  get params(): UpdateGuardian__Params {
+    return new UpdateGuardian__Params(this);
+  }
+}
+
+export class UpdateGuardian__Params {
+  _event: UpdateGuardian;
+
+  constructor(event: UpdateGuardian) {
+    this._event = event;
+  }
+
+  get guardian(): Address {
+    return this._event.parameters[0].value.toAddress();
+  }
+}
+
+export class UpdateGovernance extends ethereum.Event {
+  get params(): UpdateGovernance__Params {
+    return new UpdateGovernance__Params(this);
+  }
+}
+
+export class UpdateGovernance__Params {
+  _event: UpdateGovernance;
+
+  constructor(event: UpdateGovernance) {
+    this._event = event;
+  }
+
+  get governance(): Address {
+    return this._event.parameters[0].value.toAddress();
+  }
+}
+
+export class UpdateDepositLimit extends ethereum.Event {
+  get params(): UpdateDepositLimit__Params {
+    return new UpdateDepositLimit__Params(this);
+  }
+}
+
+export class UpdateDepositLimit__Params {
+  _event: UpdateDepositLimit;
+
+  constructor(event: UpdateDepositLimit) {
+    this._event = event;
+  }
+
+  get depositLimit(): BigInt {
+    return this._event.parameters[0].value.toBigInt();
+  }
+}
+
 export class StrategyRemovedFromQueue extends ethereum.Event {
   get params(): StrategyRemovedFromQueue__Params {
     return new StrategyRemovedFromQueue__Params(this);
@@ -451,6 +523,21 @@ export class Vault__strategiesResult {
 export class Vault extends ethereum.SmartContract {
   static bind(address: Address): Vault {
     return new Vault("Vault", address);
+  }
+
+  management(): Address {
+    let result = super.call("management", "management():(address)", []);
+
+    return result[0].toAddress();
+  }
+
+  try_management(): ethereum.CallResult<Address> {
+    let result = super.tryCall("management", "management():(address)", []);
+    if (result.reverted) {
+      return new ethereum.CallResult();
+    }
+    let value = result.value;
+    return ethereum.CallResult.fromValue(value[0].toAddress());
   }
 
   apiVersion(): string {

@@ -245,7 +245,7 @@ export function handleDepositEvent(event: DepositEvent): void {
     recipient,
     amount,
     sharesMinted,
-    event.block.timestamp
+    event.block.timestamp  
   );
 }
 

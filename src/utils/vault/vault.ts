@@ -61,7 +61,6 @@ const createNewVaultFromAddress = (
   vaultEntity.performanceFeeBps = vaultContract.performanceFee().toI32();
   vaultEntity.rewards = vaultContract.rewards();
 
-  // vaultEntity.tokensDepositLimit = vaultContract.depositLimit()
   // vaultEntity.sharesSupply = vaultContract.totalSupply()
   // vaultEntity.managementFeeBps = vaultContract.managementFee().toI32()
   // vaultEntity.performanceFeeBps = vaultContract.performanceFee().toI32()
@@ -584,6 +583,97 @@ export function handleUpdateRewards(
       rewards.toHexString(),
     ]);
   }
+}
+
+export function updateGovernance(
+  vaultAddress: Address,
+  governance: Address,
+  ethTransaction: Transaction
+): void {
+  let vault = Vault.load(vaultAddress.toHexString());
+  if (vault !== null) {
+    log.info('[Vault Mappings]: Update vault at {} governance address to {}', [
+      vaultAddress.toHexString(),
+      governance.toHexString(),
+    ]);
+
+    vault.governance = governance;
+    vault.save();
+  } else {
+    log.warning('Failed to update vault at {} governance address to {}', [
+      vaultAddress.toHexString(),
+      governance.toHexString(),
+    ]);
+  }
+}
+
+export function updateGuardian(
+  vaultAddress: Address,
+  guardian: Address,
+  ethTransaction: Transaction
+): void {
+  let vault = Vault.load(vaultAddress.toHexString());
+  if (vault !== null) {
+    log.info('[Vault Mappings]: Update vault at {} guardian address to {}', [
+      vaultAddress.toHexString(),
+      guardian.toHexString(),
+    ]);
+
+    vault.guardian = guardian;
+    vault.save();
+  } else {
+    log.warning('Failed to update vault at {} guardian address to {}', [
+      vaultAddress.toHexString(),
+      guardian.toHexString(),
+    ]);
+  }
+}
+
+export function updateManagement(
+  vaultAddress: Address,
+  management: Address,
+  ethTransaction: Transaction
+): void {
+  let vault = Vault.load(vaultAddress.toHexString());
+  if (vault !== null) {
+    log.info('[Vault Mappings]: Update vault at {} management address to {}', [
+      vaultAddress.toHexString(),
+      management.toHexString(),
+    ]);
+
+    vault.management = management;
+    vault.save();
+  } else {
+    log.warning('Failed to update vault at {} management address to {}', [
+      vaultAddress.toHexString(),
+      management.toHexString(),
+    ]);
+  }
+}
+
+export function updateDepositLimit(
+  vaultAddress: Address,
+  newDepositLimit: BigInt,
+  transaction: Transaction
+): void {
+  let vaultId = vaultAddress.toHexString();
+  let txHash = transaction.hash.toHexString();
+  log.info('[Vault mapping] updateDepositLimit for vault {} at tx {}', [
+    vaultId,
+    txHash,
+  ]);
+
+  let vault = Vault.load(vaultId);
+  if (!vault) {
+    log.critical(
+      '[Vault mapping] Vault entity does not exist for vault {} at {}',
+      [vaultId, txHash]
+    );
+    return;
+  }
+
+  vault.tokensDepositLimit = newDepositLimit;
+  vault.save();
 }
 
 function getBalancePosition(vaultContract: VaultContract): BigInt {

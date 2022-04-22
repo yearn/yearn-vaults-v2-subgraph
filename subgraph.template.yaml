@@ -284,6 +284,20 @@ templates:
           handler: handleStrategyAddedV2
         - event: UpdateHealthCheck(indexed address)
           handler: handleUpdateHealthCheck
+        - event: StrategyUpdateMinDebtPerHarvest(indexed address,uint256)
+          handler: handleStrategyUpdateMinDebtPerHarvest
+        - event: StrategyUpdateMaxDebtPerHarvest(indexed address,uint256)
+          handler: handleStrategyUpdateMaxDebtPerHarvest
+        - event: StrategyUpdatePerformanceFee(indexed address,uint256)
+          handler: handleStrategyUpdatePerformanceFee
+        - event: UpdateDepositLimit(uint256)
+          handler: handleUpdateDepositLimit
+        - event: UpdateGovernance(address)
+          handler: handleUpdateGovernance
+        - event: UpdateGuardian(address)
+          handler: handleUpdateGuardian
+        - event: UpdateManagement(address)
+          handler: handleUpdateManagement
       {{#callHandlersEnabled}}
       callHandlers:
         - function: deposit(uint256)
@@ -336,6 +350,14 @@ templates:
           handler: handleSetHealthCheckEvent
         - event: SetDoHealthCheck(bool)
           handler: handleSetDoHealthCheckEvent
+        - event: UpdatedStrategist(address)
+          handler: handleUpdatedStrategist
+        - event: UpdatedKeeper(address)
+          handler: handleUpdatedKeeper
+        - event: UpdatedRewards(address)
+          handler: handleUpdatedRewards
+        - event: EmergencyExitEnabled()
+          handler: handleEmergencyExitTrigger
       {{#callHandlersEnabled}}
       callHandlers:
         - function: setHealthCheck(address)

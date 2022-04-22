@@ -24,6 +24,13 @@ import {
   StrategyRemovedFromQueue as StrategyRemovedFromQueueEvent,
   UpdateRewards as UpdateRewardsEvent,
   UpdateHealthCheck as UpdateHealthCheckEvent,
+  StrategyUpdateMaxDebtPerHarvest as StrategyUpdateMaxDebtPerHarvestEvent,
+  StrategyUpdateMinDebtPerHarvest as StrategyUpdateMinDebtPerHarvestEvent,
+  StrategyUpdatePerformanceFee as StrategyUpdatePerformanceFeeEvent,
+  UpdateGovernance as UpdateGovernanceEvent,
+  UpdateGuardian as UpdateGuardianEvent,
+  UpdateManagement as UpdateManagementEvent,
+  UpdateDepositLimit as UpdateDepositLimitEvent,
 } from '../../generated/Registry/Vault';
 import { Strategy, StrategyMigration } from '../../generated/schema';
 import { printCallInfo } from '../utils/commons';
@@ -39,6 +46,99 @@ import {
   shouldSkipDepositCall,
   shouldSkipWithdrawCall,
 } from './mapUtils/callFilters';
+
+export function handleUpdateManagement(event: UpdateManagementEvent): void {
+  let transaction = getOrCreateTransactionFromEvent(
+    event,
+    'UpdateManagementEvent'
+  );
+  vaultLibrary.updateManagement(
+    event.address,
+    event.params.management,
+    transaction
+  );
+}
+
+export function handleUpdateGovernance(event: UpdateGovernanceEvent): void {
+  let transaction = getOrCreateTransactionFromEvent(
+    event,
+    'UpdateGovernanceEvent'
+  );
+  vaultLibrary.updateGovernance(
+    event.address,
+    event.params.governance,
+    transaction
+  );
+}
+
+export function handleUpdateGuardian(event: UpdateGuardianEvent): void {
+  let transaction = getOrCreateTransactionFromEvent(
+    event,
+    'UpdateGuardianEvent'
+  );
+  vaultLibrary.updateGuardian(
+    event.address,
+    event.params.guardian,
+    transaction
+  );
+}
+
+export function handleUpdateDepositLimit(event: UpdateDepositLimitEvent): void {
+  let transaction = getOrCreateTransactionFromEvent(
+    event,
+    'UpdateDepositLimit'
+  );
+  vaultLibrary.updateDepositLimit(
+    event.address,
+    event.params.depositLimit,
+    transaction
+  );
+}
+
+export function handleStrategyUpdateMaxDebtPerHarvest(
+  event: StrategyUpdateMaxDebtPerHarvestEvent
+): void {
+  let transaction = getOrCreateTransactionFromEvent(
+    event,
+    'UpdateMaxDebtPerHarvest'
+  );
+  strategyLibrary.updateMaxDebtPerHarvest(
+    event.address,
+    event.params.strategy,
+    event.params.maxDebtPerHarvest,
+    transaction
+  );
+}
+
+export function handleStrategyUpdateMinDebtPerHarvest(
+  event: StrategyUpdateMinDebtPerHarvestEvent
+): void {
+  let transaction = getOrCreateTransactionFromEvent(
+    event,
+    'UpdateMinDebtPerHarvest'
+  );
+  strategyLibrary.updateMinDebtPerHarvest(
+    event.address,
+    event.params.strategy,
+    event.params.minDebtPerHarvest,
+    transaction
+  );
+}
+
+export function handleStrategyUpdatePerformanceFee(
+  event: StrategyUpdatePerformanceFeeEvent
+): void {
+  let transaction = getOrCreateTransactionFromEvent(
+    event,
+    'StrategyUpdatePerformanceFeeEvent'
+  );
+  strategyLibrary.updatePerformanceFee(
+    event.address,
+    event.params.strategy,
+    event.params.performanceFee,
+    transaction
+  );
+}
 
 /* This version of the AddStrategy event is used in vaults 0.3.2 and up */
 export function handleStrategyAddedV2(event: StrategyAddedV2Event): void {

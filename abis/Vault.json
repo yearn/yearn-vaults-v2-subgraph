@@ -2,6 +2,105 @@
   "abi": [
     {
       "anonymous": false,
+      "name": "StrategyUpdateMinDebtPerHarvest",
+      "type": "event",
+      "inputs": [
+        {
+          "indexed": true,
+          "name": "strategy",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "name": "minDebtPerHarvest",
+          "type": "uint256"
+        }
+      ]
+    },
+    {
+      "anonymous": false,
+      "name": "StrategyUpdateMaxDebtPerHarvest",
+      "type": "event",
+      "inputs": [
+        {
+          "indexed": true,
+          "name": "strategy",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "name": "maxDebtPerHarvest",
+          "type": "uint256"
+        }
+      ]
+    },
+    {
+      "anonymous": false,
+      "name": "StrategyUpdatePerformanceFee",
+      "type": "event",
+      "inputs": [
+        {
+          "indexed": true,
+          "name": "strategy",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "name": "performanceFee",
+          "type": "uint256"
+        }
+      ]
+    },
+    {
+      "anonymous": false,
+      "name": "UpdateGuardian",
+      "type": "event",
+      "inputs": [
+        {
+          "indexed": false,
+          "name": "guardian",
+          "type": "address"
+        }
+      ]
+    },
+    {
+      "anonymous": false,
+      "name": "UpdateManagement",
+      "type": "event",
+      "inputs": [
+        {
+          "indexed": false,
+          "name": "management",
+          "type": "address"
+        }
+      ]
+    },
+    {
+      "anonymous": false,
+      "name": "UpdateGovernance",
+      "type": "event",
+      "inputs": [
+        {
+          "indexed": false,
+          "name": "governance",
+          "type": "address"
+        }
+      ]
+    },
+    {
+      "anonymous": false,
+      "name": "UpdateDepositLimit",
+      "type": "event",
+      "inputs": [
+        {
+          "indexed": false,
+          "name": "depositLimit",
+          "type": "uint256"
+        }
+      ]
+    },
+    {
+      "anonymous": false,
       "inputs": [
         {
           "indexed": true,

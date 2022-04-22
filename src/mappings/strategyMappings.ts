@@ -6,6 +6,12 @@ import {
   SetDoHealthCheckCall,
   SetHealthCheck as SetHealthCheckEvent,
   SetDoHealthCheck as SetDoHealthCheckEvent,
+  UpdatedStrategist as UpdatedStrategistEvent,
+  UpdatedKeeper as UpdatedKeeperEvent,
+  UpdatedRewards as UpdatedRewardsEvent,
+  EmergencyExitEnabled as EmergencyExitEnabledEvent,
+  //UpdatedMinReportDelay as UpdatedMinReportDelayEvent,
+  //UpdatedMaxReportDelay as UpdatedMaxReportDelayEvent
 } from '../../generated/templates/Vault/Strategy';
 import * as strategyLibrary from '../utils/strategy/strategy';
 import {
@@ -13,6 +19,40 @@ import {
   getOrCreateTransactionFromEvent,
 } from '../utils/transaction';
 import { booleanToString } from '../utils/commons';
+
+export function handleUpdatedStrategist(event: UpdatedStrategistEvent): void {
+  let transaction = getOrCreateTransactionFromEvent(event, 'UpdatedStrategist');
+  strategyLibrary.updateStrategist(
+    event.address,
+    event.params.newStrategist,
+    transaction
+  );
+}
+
+export function handleUpdatedKeeper(event: UpdatedKeeperEvent): void {
+  let transaction = getOrCreateTransactionFromEvent(event, 'UpdatedKeeper');
+  strategyLibrary.updateKeeper(
+    event.address,
+    event.params.newKeeper,
+    transaction
+  );
+}
+
+export function handleUpdatedRewards(event: UpdatedRewardsEvent): void {
+  let transaction = getOrCreateTransactionFromEvent(event, 'UpdatedRewards');
+  strategyLibrary.updateRewards(
+    event.address,
+    event.params.rewards,
+    transaction
+  );
+}
+
+export function handleEmergencyExitTrigger(
+  event: EmergencyExitEnabledEvent
+): void {
+  let transaction = getOrCreateTransactionFromEvent(event, 'EmergencyExit');
+  strategyLibrary.triggerEmergencyExit(event.address, transaction);
+}
 
 export function handleSetHealthCheck(call: SetHealthCheckCall): void {
   let strategyAddress = call.to;

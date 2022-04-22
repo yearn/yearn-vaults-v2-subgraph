@@ -1,7 +1,10 @@
 import { assert, clearStore, test } from 'matchstick-as/assembly/index';
 import { CreateVaultTransition } from './transitionMocks/createVaultTransition';
 import { defaults } from './default';
-import { handleStrategyReported_v0_3_0_v0_3_1 } from '../src/mappings/vaultMappings';
+import {
+  handleStrategyAddedV1,
+  handleStrategyReported_v0_3_0_v0_3_1,
+} from '../src/mappings/vaultMappings';
 import { CreateStrategyTransition } from './transitionMocks/createStrategyTransition';
 import {
   HarvestedTransition,
@@ -19,6 +22,81 @@ import {
 import { getDayIDFromIndex } from '../src/utils/vault/vault-day-data';
 import { BIGINT_ZERO } from '../src/utils/constants';
 import { Vault } from '../generated/schema';
+
+test('Test handleStrategyAddedV1', () => {
+  clearStore();
+  let vault = CreateVaultTransition.DefaultVault();
+  let vaultAddr = vault.stub.shareToken.address;
+  let strategy = new CreateStrategyTransition(
+    vault.stub,
+    null, // debt limit
+    null, // rate limit
+    null, // performance fee
+    null // strategyStub
+  );
+
+  let strategyAddr = strategy.stub.address;
+
+  assert.fieldEquals('Strategy', strategyAddr, 'id', strategyAddr);
+  assert.fieldEquals('Strategy', strategyAddr, 'name', strategy.stub.name);
+  assert.fieldEquals('Strategy', strategyAddr, 'address', strategyAddr);
+  assert.fieldEquals(
+    'Strategy',
+    strategyAddr,
+    'healthCheck',
+    strategy.stub.healthCheck
+  );
+  let doHealthCheck = strategy.stub.doHealthCheck ? 'true' : 'false';
+  assert.fieldEquals('Strategy', strategyAddr, 'doHealthCheck', doHealthCheck);
+  assert.fieldEquals('Strategy', strategyAddr, 'vault', vaultAddr);
+  assert.fieldEquals(
+    'Strategy',
+    strategyAddr,
+    'debtLimit',
+    strategy.mockEvent.debtLimit
+  );
+  assert.fieldEquals(
+    'Strategy',
+    strategyAddr,
+    'apiVersion',
+    strategy.stub.apiVersion
+  );
+  // always 0 for handleStrategyAddedV1
+  assert.fieldEquals('Strategy', strategyAddr, 'minDebtPerHarvest', '0');
+  assert.fieldEquals('Strategy', strategyAddr, 'maxDebtPerHarvest', '0');
+
+  assert.fieldEquals(
+    'Strategy',
+    strategyAddr,
+    'rateLimit',
+    strategy.mockEvent.rateLimit
+  );
+  assert.fieldEquals(
+    'Strategy',
+    strategyAddr,
+    'performanceFeeBps',
+    strategy.mockEvent.performanceFee
+  );
+
+  assert.fieldEquals(
+    'Strategy',
+    strategyAddr,
+    'strategist',
+    strategy.stub.strategist
+  );
+  assert.fieldEquals('Strategy', strategyAddr, 'keeper', strategy.stub.keeper);
+  assert.fieldEquals(
+    'Strategy',
+    strategyAddr,
+    'rewards',
+    strategy.stub.rewards
+  );
+
+  // todo: revisit this test
+
+  // intended to be null op for coverage detection
+  handleStrategyAddedV1(strategy.mockEvent.mock);
+});
 
 test('Test handleHarvested Event', () => {
   clearStore();

@@ -19,7 +19,9 @@ export class StrategyStub extends GenericStateStub {
       vaultStub.wantToken, // wantToken
       null, // health check
       false, // doHealthCheck
-      null // strategist
+      null, // strategist
+      null, // keeper
+      null // rewards
     );
   }
 
@@ -94,7 +96,24 @@ export class StrategyStub extends GenericStateStub {
     this._vaultAddress = value;
   }
 
-  //keeper: string;
+  private _keeper: string;
+  public get keeper(): string {
+    return this._keeper;
+  }
+  public set keeper(value: string) {
+    this._updateStubField<Address>('keeper', value);
+    this._keeper = value;
+  }
+
+  private _rewards: string;
+  public get rewards(): string {
+    return this._rewards;
+  }
+  public set rewards(value: string) {
+    this._updateStubField<Address>('rewards', value);
+    this._rewards = value;
+  }
+
   //delegatedAssets: string;
   //estimatedTotalAssets: string;
 
@@ -110,7 +129,9 @@ export class StrategyStub extends GenericStateStub {
       this.wantToken,
       this.healthCheck,
       this.doHealthCheck,
-      this.strategist
+      this.strategist,
+      this.keeper,
+      this.rewards
     );
   }
 
@@ -123,7 +144,9 @@ export class StrategyStub extends GenericStateStub {
     wantToken: TokenStub | null,
     healthCheck: string | null,
     doHealthCheck: boolean,
-    strategist: string | null
+    strategist: string | null,
+    keeper: string | null,
+    rewards: string | null
   ) {
     let _addressToUse = StrategyStub.DefaultAddress;
     if (address) {
@@ -160,6 +183,18 @@ export class StrategyStub extends GenericStateStub {
       this._strategist = defaults.strategistAddress;
     }
 
+    if (keeper) {
+      this._keeper = keeper;
+    } else {
+      this._keeper = defaults.treasuryAddress;
+    }
+
+    if (rewards) {
+      this._rewards = rewards;
+    } else {
+      this._rewards = defaults.treasuryAddress;
+    }
+
     // figure out totalAssets by querying the wantToken balance
     if (this.wantToken.hasAccountBalance(this.address)) {
       this._totalAssets = this.wantToken.getAccountBalance(this.address);
@@ -175,6 +210,8 @@ export class StrategyStub extends GenericStateStub {
     this.healthCheck = this._healthCheck;
     this.doHealthCheck = this._doHealthCheck;
     this.strategist = this._strategist;
+    this.keeper = this._keeper;
+    this.rewards = this._rewards;
     this.totalAssets = this._totalAssets;
 
     // these don't have setters so we directly update them

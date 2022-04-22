@@ -20,6 +20,8 @@ export class CreateStrategyTransition {
       vaultStub.wantToken,
       null,
       false,
+      null,
+      null,
       null
     );
 
@@ -43,6 +45,8 @@ export class CreateStrategyTransition {
       null,
       true,
       vaultStub.wantToken,
+      null,
+      null,
       null,
       null,
       null

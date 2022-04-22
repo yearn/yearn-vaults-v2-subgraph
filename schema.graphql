@@ -164,13 +164,19 @@ type Vault @entity {
   "This technical field defines whether this vault is a custom item (created by a custom handler) or not (created by the registry dynamically)."
   isTemplateListening: Boolean!
   # TODO: refactor these fields out into vault release entity
-  # release fields temporary for MVP
+  # release fields temporary for MVPfv
   "Creation timestamp"
   activation: BigInt!
   "The API version."
   apiVersion: String!
   "The vault's health check contract."
   healthCheck: HealthCheck
+	"The governance address"
+	governance: Bytes!
+	"The guardian address"
+	guardian: Bytes!
+	"The management address"
+	management: Bytes!
 }
 
 type VaultUpdate @entity {
@@ -415,22 +421,32 @@ type Strategy @entity {
   healthCheck: Bytes
   "Defines whether the strategy will call the health check or not."
   doHealthCheck: Boolean!
-  "Defines whether this strategy is within the vault queue"
+  "Defines whether this strategy is within the vault queue."
   inQueue: Boolean!
   "The Vault"
   vault: Vault!
   "Strategy reference used to clone this strategy."
   clonedFrom: Strategy
-  "Defines the maximum borrow amount. In strategies <v0.3.5 it is debtRatio."
+  "Defines the maximum borrow amount. In strategies <v0.3.5 it is debtRatio. This field is currently only populated on strategy create."
   debtLimit: BigInt!
   "Lower limit on the increase of debt since last harvest."
   minDebtPerHarvest: BigInt!
   "Upper limit on the increase of debt since last harvest."
   maxDebtPerHarvest: BigInt!
-  "It is the current rate limit. It increases/decreases per block."
+  "It is the current rate limit. It increases/decreases per block. This field is currently only populated on strategy create."
   rateLimit: BigInt!
   "Defines the strategist's fee (basis points)."
   performanceFeeBps: BigInt!
+	"The API version."
+	apiVersion: String!
+	"This strategy's keeper"
+	keeper: Bytes!
+	"This strategy's strategist"
+	strategist: Bytes!
+	"This rewards address for this strategy"
+	rewards: Bytes!
+	"Whether emergency exit is activated."
+	emergencyExitEnabled: Boolean
   "The latest report for this Strategy"
   latestReport: StrategyReport
   "The reports created by this strategy."

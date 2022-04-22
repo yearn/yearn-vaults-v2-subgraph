@@ -7,20 +7,22 @@ All notable changes to the subgraph will be documented in this file.
 ### Added
 
 - New vault entity fields added
-  - availableDepositLimit
-  - depositLimit
+  - tokensDepositLimit
   - guardian
   - governance
+  - management
 - New Strategy entity fields added
   - apiVersion
-  - emergyencyExit
-  - estimatedTotalAssets
-  - isActive
   - keeper
   - strategist
   - rewards
+  - emergencyExitEnabled
 
 ### Changed
+
+- Strategy.minDebtPerHarvest is now correctly updated
+- Strategy.maxDebtPerHarvest is now correctly updated
+- Strategy.performanceFeeBps is now correctly updated
 
 ### Fixed
 

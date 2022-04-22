@@ -4,6 +4,7 @@ import {
   Strategy,
   StrategyReport,
   Transaction,
+  Vault,
 } from '../../../generated/schema';
 import { Strategy as StrategyTemplate } from '../../../generated/templates';
 import { Strategy as StrategyContract } from '../../../generated/templates/Vault/Strategy';
@@ -56,6 +57,12 @@ export function createAndGet(
     strategy.minDebtPerHarvest = minDebtPerHarvest;
     strategy.maxDebtPerHarvest = maxDebtPerHarvest;
     strategy.performanceFeeBps = performanceFee;
+    strategy.apiVersion = strategyContract.apiVersion();
+    strategy.keeper = strategyContract.keeper();
+    strategy.strategist = strategyContract.strategist();
+    strategy.rewards = strategyContract.rewards();
+    strategy.emergencyExitEnabled = false;
+
     strategy.clonedFrom = clonedFrom ? clonedFrom.id : null;
 
     let tryHealthCheck = strategyContract.try_healthCheck();
@@ -232,11 +239,10 @@ export function healthCheckSet(
     strategy.healthCheck = healthCheckAddress;
     strategy.save();
   } else {
-    log.warning('SetHealthCheck {} Strategy {} not found in TxHash {}', [
-      healthCheckAddress.toHexString(),
-      strategyAddress.toHexString(),
-      txHash,
-    ]);
+    log.warning(
+      '[Strategy Mapping] SetHealthCheck {} Strategy {} not found in TxHash {}',
+      [healthCheckAddress.toHexString(), strategyAddress.toHexString(), txHash]
+    );
   }
 }
 
@@ -256,10 +262,240 @@ export function doHealthCheckSet(
     strategy.doHealthCheck = doHealthCheck;
     strategy.save();
   } else {
-    log.warning('SetDoHealthCheck {} Strategy {} not found in TxHash {}', [
-      booleanToString(doHealthCheck),
-      strategyAddress.toHexString(),
-      txHash,
-    ]);
+    log.warning(
+      '[Strategy Mapping] SetDoHealthCheck {} Strategy {} not found in TxHash {}',
+      [booleanToString(doHealthCheck), strategyAddress.toHexString(), txHash]
+    );
   }
+}
+
+export function updateStrategist(
+  strategyAddress: Address,
+  newStrategistAddress: Address,
+  transaction: Transaction
+): void {
+  let txHash = transaction.hash.toHexString();
+  log.info(
+    '[Strategy Mapping] Handle strategy {} new strategist {} and TxHash {}',
+    [strategyAddress.toHexString(), newStrategistAddress.toHexString(), txHash]
+  );
+
+  let strategyId = buildId(strategyAddress);
+  let strategy = Strategy.load(strategyId);
+  if (strategy !== null) {
+    strategy.strategist = newStrategistAddress;
+    strategy.save();
+  } else {
+    log.warning(
+      '[Strategy Mapping] UpdateStrategist {} Strategy {} not found in TxHash {}',
+      [
+        newStrategistAddress.toHexString(),
+        strategyAddress.toHexString(),
+        txHash,
+      ]
+    );
+  }
+}
+
+export function updateKeeper(
+  strategyAddress: Address,
+  newKeeperAddress: Address,
+  transaction: Transaction
+): void {
+  let txHash = transaction.hash.toHexString();
+  log.info(
+    '[Strategy Mapping] Handle strategy {} new keeper {} and TxHash {}',
+    [strategyAddress.toHexString(), newKeeperAddress.toHexString(), txHash]
+  );
+
+  let strategyId = buildId(strategyAddress);
+  let strategy = Strategy.load(strategyId);
+  if (strategy !== null) {
+    strategy.keeper = newKeeperAddress;
+    strategy.save();
+  } else {
+    log.warning(
+      '[Strategy Mapping] UpdateKeeper {} Strategy {} not found in TxHash {}',
+      [newKeeperAddress.toHexString(), strategyAddress.toHexString(), txHash]
+    );
+  }
+}
+
+export function updateRewards(
+  strategyAddress: Address,
+  newRewardsAddress: Address,
+  transaction: Transaction
+): void {
+  let txHash = transaction.hash.toHexString();
+  log.info(
+    '[Strategy Mapping] Handle strategy {} new rewards {} and TxHash {}',
+    [strategyAddress.toHexString(), newRewardsAddress.toHexString(), txHash]
+  );
+
+  let strategyId = buildId(strategyAddress);
+  let strategy = Strategy.load(strategyId);
+  if (strategy !== null) {
+    strategy.rewards = newRewardsAddress;
+    strategy.save();
+  } else {
+    log.warning(
+      '[Strategy Mapping] UpdateRewards {} Strategy {} not found in TxHash {}',
+      [newRewardsAddress.toHexString(), strategyAddress.toHexString(), txHash]
+    );
+  }
+}
+
+export function triggerEmergencyExit(
+  strategyAddress: Address,
+  transaction: Transaction
+): void {
+  let txHash = transaction.hash.toHexString();
+  log.info(
+    '[Strategy Mapping] Handle strategy {} emergency exit and TxHash {}',
+    [strategyAddress.toHexString(), txHash]
+  );
+
+  let strategyId = buildId(strategyAddress);
+  let strategy = Strategy.load(strategyId);
+  if (strategy !== null) {
+    strategy.emergencyExitEnabled = true;
+    strategy.save();
+  } else {
+    log.warning(
+      '[Strategy Mapping] Emergency Exit Strategy {} not found in TxHash {}',
+      [strategyAddress.toHexString(), txHash]
+    );
+  }
+}
+
+export function updateMaxDebtPerHarvest(
+  vaultAddress: Address,
+  strategyAddress: Address,
+  maxDebtPerHarvest: BigInt,
+  transaction: Transaction
+): void {
+  let strategyId = buildId(strategyAddress);
+  let txHash = transaction.hash.toHexString();
+  log.info(
+    '[Strategy Mapping] Update MaxDebtPerHarvest for strategy {} tx {}',
+    [strategyId, txHash]
+  );
+
+  let vaultId = vaultAddress.toHexString();
+  let vault = Vault.load(vaultId);
+  if (!vault) {
+    log.critical(
+      '[Strategy Mapping] Vault entity does not exist: {} updateMaxDebtPerHarvest tx {}',
+      [vaultId, txHash]
+    );
+    return;
+  }
+
+  let strategy = Strategy.load(strategyId);
+  if (!strategy) {
+    log.critical(
+      '[Strategy Mapping] Strategy entity does not exist: {} updateMaxDebtPerHarvest tx {}',
+      [strategyId, txHash]
+    );
+    return;
+  }
+
+  if (strategy.vault != vaultId) {
+    log.critical(
+      '[Strategy Mapping] Strategy entity {} is not linked to this vault: {} tx: {}',
+      [strategyId, vaultId, txHash]
+    );
+    return;
+  }
+
+  strategy.maxDebtPerHarvest = maxDebtPerHarvest;
+  strategy.save();
+}
+
+export function updateMinDebtPerHarvest(
+  vaultAddress: Address,
+  strategyAddress: Address,
+  minDebtPerHarvest: BigInt,
+  transaction: Transaction
+): void {
+  let strategyId = buildId(strategyAddress);
+  let txHash = transaction.hash.toHexString();
+  log.info(
+    '[Strategy Mapping] Update minDebtPerHarvest for strategy {} tx {}',
+    [strategyId, txHash]
+  );
+
+  let vaultId = vaultAddress.toHexString();
+  let vault = Vault.load(vaultId);
+  if (!vault) {
+    log.critical(
+      '[Strategy Mapping] Vault entity does not exist: {} minDebtPerHarvest tx {}',
+      [vaultId, txHash]
+    );
+    return;
+  }
+
+  let strategy = Strategy.load(strategyId);
+  if (!strategy) {
+    log.critical(
+      '[Strategy Mapping] Strategy entity does not exist: {} minDebtPerHarvest tx {}',
+      [strategyId, txHash]
+    );
+    return;
+  }
+
+  if (strategy.vault != vaultId) {
+    log.critical(
+      '[Strategy Mapping] Strategy entity {} is not linked to this vault: {} tx: {}',
+      [strategyId, vaultId, txHash]
+    );
+    return;
+  }
+
+  strategy.minDebtPerHarvest = minDebtPerHarvest;
+  strategy.save();
+}
+
+export function updatePerformanceFee(
+  vaultAddress: Address,
+  strategyAddress: Address,
+  performanceFee: BigInt,
+  transaction: Transaction
+): void {
+  let strategyId = buildId(strategyAddress);
+  let txHash = transaction.hash.toHexString();
+  log.info('[Strategy Mapping] Update performanceFee for strategy {} tx {}', [
+    strategyId,
+    txHash,
+  ]);
+
+  let vaultId = vaultAddress.toHexString();
+  let vault = Vault.load(vaultId);
+  if (!vault) {
+    log.critical(
+      '[Strategy Mapping] Vault entity does not exist: {} performanceFee tx {}',
+      [vaultId, txHash]
+    );
+    return;
+  }
+
+  let strategy = Strategy.load(strategyId);
+  if (!strategy) {
+    log.critical(
+      '[Strategy Mapping] Strategy entity does not exist: {} performanceFee tx {}',
+      [strategyId, txHash]
+    );
+    return;
+  }
+
+  if (strategy.vault != vaultId) {
+    log.critical(
+      '[Strategy Mapping] Strategy entity {} is not linked to this vault: {} tx: {}',
+      [strategyId, vaultId, txHash]
+    );
+    return;
+  }
+
+  strategy.performanceFeeBps = performanceFee;
+  strategy.save();
 }

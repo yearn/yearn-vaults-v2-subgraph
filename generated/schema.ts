@@ -415,7 +415,6 @@ export class Vault extends Entity {
     this.set("tags", Value.fromStringArray(new Array(0)));
     this.set("balanceTokens", Value.fromBigInt(BigInt.zero()));
     this.set("balanceTokensIdle", Value.fromBigInt(BigInt.zero()));
-    this.set("balanceTokensInvested", Value.fromBigInt(BigInt.zero()));
     this.set("sharesSupply", Value.fromBigInt(BigInt.zero()));
     this.set("managementFeeBps", Value.fromI32(0));
     this.set("performanceFeeBps", Value.fromI32(0));
@@ -596,15 +595,6 @@ export class Vault extends Entity {
 
   set balanceTokensIdle(value: BigInt) {
     this.set("balanceTokensIdle", Value.fromBigInt(value));
-  }
-
-  get balanceTokensInvested(): BigInt {
-    let value = this.get("balanceTokensInvested");
-    return value!.toBigInt();
-  }
-
-  set balanceTokensInvested(value: BigInt) {
-    this.set("balanceTokensInvested", Value.fromBigInt(value));
   }
 
   get sharesSupply(): BigInt {

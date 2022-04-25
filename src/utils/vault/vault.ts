@@ -53,7 +53,6 @@ const createNewVaultFromAddress = (
   vaultEntity.tags = [];
   vaultEntity.balanceTokens = BIGINT_ZERO;
   vaultEntity.balanceTokensIdle = BIGINT_ZERO;
-  vaultEntity.balanceTokensInvested = BIGINT_ZERO;
 
   vaultEntity.sharesSupply = BIGINT_ZERO;
   vaultEntity.managementFeeBps = vaultContract.managementFee().toI32();

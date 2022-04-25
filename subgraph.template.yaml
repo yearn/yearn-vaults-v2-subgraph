@@ -210,20 +210,20 @@ dataSources:
           handler: handleUpdateDepositLimit
       {{#callHandlersEnabled}}
       callHandlers:
+        {{^disableProblematicCallHandlers}}
         - function: deposit(uint256)
           handler: handleDepositWithAmount
         - function: deposit(uint256,address)
           handler: handleDepositWithAmountAndRecipient
-        {{^disableProblematicCallHandlers}}
         - function: deposit()
           handler: handleDeposit
         - function: withdraw()
           handler: handleWithdraw
-        {{/disableProblematicCallHandlers}}
         - function: withdraw(uint256)
           handler: handleWithdrawWithShares
         - function: withdraw(uint256,address)
           handler: handleWithdrawWithSharesAndRecipient
+        {{/disableProblematicCallHandlers}}
       {{/callHandlersEnabled}}
       file: {{{mappingFile}}}
   {{/manualVaults}}
@@ -316,20 +316,20 @@ templates:
           handler: handleStrategyUpdatePerformanceFee
       {{#callHandlersEnabled}}
       callHandlers:
+        {{^disableProblematicCallHandlers}}
         - function: deposit(uint256)
           handler: handleDepositWithAmount
         - function: deposit(uint256,address)
           handler: handleDepositWithAmountAndRecipient
-        {{^disableProblematicCallHandlers}}
         - function: deposit()
           handler: handleDeposit
         - function: withdraw()
           handler: handleWithdraw
-        {{/disableProblematicCallHandlers}}
         - function: withdraw(uint256)
           handler: handleWithdrawWithShares
         - function: withdraw(uint256,address)
           handler: handleWithdrawWithSharesAndRecipient
+        {{/disableProblematicCallHandlers}}
       {{/callHandlersEnabled}}
   - name: Strategy
     kind: ethereum/contract

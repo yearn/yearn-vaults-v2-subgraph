@@ -1,6 +1,11 @@
 specVersion: 0.0.3
 schema:
   file: ./schema.graphql
+{{#graftEnabled}}
+graft:
+  base: {{graftBase}}
+  block: {{graftBlock}}
+{{/graftEnabled}}
 dataSources:
   # 1. Registry
   - kind: ethereum/contract
@@ -162,6 +167,8 @@ dataSources:
           file: ./abis/Oracle.json
         - name: CalculationsCurve
           file: ./abis/CalculationsCurve.json
+        - name: CalculationsCurve_v0_8_7
+          file: ./abis/CalculationsCurve_v0_8_7.json
         - name: CalculationsSushiSwap
           file: ./abis/CalculationsSushiSwap.json
       eventHandlers:
@@ -203,14 +210,16 @@ dataSources:
           handler: handleUpdateDepositLimit
       {{#callHandlersEnabled}}
       callHandlers:
-        - function: deposit()
-          handler: handleDeposit
         - function: deposit(uint256)
           handler: handleDepositWithAmount
         - function: deposit(uint256,address)
           handler: handleDepositWithAmountAndRecipient
+        {{^disableProblematicCallHandlers}}
+        - function: deposit()
+          handler: handleDeposit
         - function: withdraw()
           handler: handleWithdraw
+        {{/disableProblematicCallHandlers}}
         - function: withdraw(uint256)
           handler: handleWithdrawWithShares
         - function: withdraw(uint256,address)
@@ -256,6 +265,8 @@ templates:
           file: ./abis/Oracle.json
         - name: CalculationsCurve
           file: ./abis/CalculationsCurve.json
+        - name: CalculationsCurve_v0_8_7
+          file: ./abis/CalculationsCurve_v0_8_7.json
         - name: CalculationsSushiSwap
           file: ./abis/CalculationsSushiSwap.json
       eventHandlers:
@@ -297,16 +308,24 @@ templates:
           handler: handleUpdateGovernance
         - event: UpdateDepositLimit(uint256)
           handler: handleUpdateDepositLimit
+        - event: StrategyUpdateMinDebtPerHarvest(indexed address,uint256)
+          handler: handleStrategyUpdateMinDebtPerHarvest
+        - event: StrategyUpdateMaxDebtPerHarvest(indexed address,uint256)
+          handler: handleStrategyUpdateMaxDebtPerHarvest
+        - event: StrategyUpdatePerformanceFee(indexed address,uint256)
+          handler: handleStrategyUpdatePerformanceFee
       {{#callHandlersEnabled}}
       callHandlers:
-        - function: deposit()
-          handler: handleDeposit
         - function: deposit(uint256)
           handler: handleDepositWithAmount
         - function: deposit(uint256,address)
           handler: handleDepositWithAmountAndRecipient
+        {{^disableProblematicCallHandlers}}
+        - function: deposit()
+          handler: handleDeposit
         - function: withdraw()
           handler: handleWithdraw
+        {{/disableProblematicCallHandlers}}
         - function: withdraw(uint256)
           handler: handleWithdrawWithShares
         - function: withdraw(uint256,address)

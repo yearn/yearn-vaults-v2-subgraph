@@ -114,6 +114,31 @@ export class TokenStub extends GenericStateStub {
     }
   }
 
+  /* 
+	Use this function to populate the price oracle for a specific balance. 
+	*/
+  populatePriceOracleForBalance(amount: string): void {
+    let amountInt = BigInt.fromString(amount);
+    let value = BigInt.fromString(this.usdcValue).times(amountInt);
+
+    let decimalDivisor = bigIntExponential(
+      10,
+      i32(Number.parseInt(this.decimals))
+    );
+    value = value.div(decimalDivisor);
+
+    createMockedFunction(
+      this.nativeOracleAddress,
+      'getNormalizedValueUsdc',
+      'getNormalizedValueUsdc(address,uint256):(uint256)'
+    )
+      .withArgs([
+        ethereum.Value.fromAddress(this.nativeAddress),
+        ethereum.Value.fromUnsignedBigInt(amountInt),
+      ])
+      .returns([ethereum.Value.fromUnsignedBigInt(value)]);
+  }
+
   setAccountBalance(account: string, amount: string): void {
     this._balances.set(account, amount);
 
@@ -130,25 +155,8 @@ export class TokenStub extends GenericStateStub {
     )
       .withArgs([accountAddress])
       .returns([accountBalance]);
-    // mock price oracle queries for value at each address
-    let value = BigInt.fromString(this.usdcValue).times(amountInt);
 
-    let decimalDivisor = bigIntExponential(
-      10,
-      i32(Number.parseInt(this.decimals))
-    );
-    value = value.div(decimalDivisor);
-
-    createMockedFunction(
-      this.nativeOracleAddress,
-      'getNormalizedValueUsdc',
-      'getNormalizedValueUsdc(address,uint256):(uint256)'
-    )
-      .withArgs([
-        ethereum.Value.fromAddress(this.nativeAddress),
-        accountBalance,
-      ])
-      .returns([ethereum.Value.fromUnsignedBigInt(value)]);
+    this.populatePriceOracleForBalance(amount);
   }
 
   logBalances(): void {

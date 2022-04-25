@@ -28,6 +28,9 @@ import {
   UpdateManagement,
   UpdateGovernance,
   UpdateDepositLimit,
+  StrategyUpdatePerformanceFee as StrategyUpdatePerformanceFeeEvent,
+  StrategyUpdateMinDebtPerHarvest as StrategyUpdateMinDebtPerHarvestEvent,
+  StrategyUpdateMaxDebtPerHarvest as StrategyUpdateMaxDebtPerHarvestEvent,
 } from '../../generated/Registry/Vault';
 import { Strategy, StrategyMigration, Vault } from '../../generated/schema';
 import { printCallInfo } from '../utils/commons';
@@ -245,7 +248,7 @@ export function handleDepositEvent(event: DepositEvent): void {
     recipient,
     amount,
     sharesMinted,
-    event.block.timestamp  
+    event.block.timestamp
   );
 }
 
@@ -531,8 +534,9 @@ export function handleTransfer(event: TransferEvent): void {
     }
 
     log.info(
-      '[Vault mappings] Processing transfer: From: {} - To: {}. TX hash: {}',
+      '[Vault mappings] Processing transfer: Vault: {} From: {} - To: {}. TX hash: {}',
       [
+        event.address.toHexString(),
         event.params.sender.toHexString(),
         event.params.receiver.toHexString(),
         event.transaction.hash.toHexString(),
@@ -711,5 +715,50 @@ export function handleUpdateHealthCheck(event: UpdateHealthCheckEvent): void {
     event.address,
     event.params.healthCheck,
     ethTransaction
+  );
+}
+
+export function handleStrategyUpdateMaxDebtPerHarvest(
+  event: StrategyUpdateMaxDebtPerHarvestEvent
+): void {
+  let transaction = getOrCreateTransactionFromEvent(
+    event,
+    'UpdateMaxDebtPerHarvest'
+  );
+  strategyLibrary.updateMaxDebtPerHarvest(
+    event.address,
+    event.params.strategy,
+    event.params.maxDebtPerHarvest,
+    transaction
+  );
+}
+
+export function handleStrategyUpdateMinDebtPerHarvest(
+  event: StrategyUpdateMinDebtPerHarvestEvent
+): void {
+  let transaction = getOrCreateTransactionFromEvent(
+    event,
+    'UpdateMinDebtPerHarvest'
+  );
+  strategyLibrary.updateMinDebtPerHarvest(
+    event.address,
+    event.params.strategy,
+    event.params.minDebtPerHarvest,
+    transaction
+  );
+}
+
+export function handleStrategyUpdatePerformanceFee(
+  event: StrategyUpdatePerformanceFeeEvent
+): void {
+  let transaction = getOrCreateTransactionFromEvent(
+    event,
+    'StrategyUpdatePerformanceFeeEvent'
+  );
+  strategyLibrary.updatePerformanceFee(
+    event.address,
+    event.params.strategy,
+    event.params.performanceFee,
+    transaction
   );
 }

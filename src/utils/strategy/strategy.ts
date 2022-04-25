@@ -4,6 +4,7 @@ import {
   Strategy,
   StrategyReport,
   Transaction,
+  Vault,
 } from '../../../generated/schema';
 import { Strategy as StrategyTemplate } from '../../../generated/templates';
 import { Strategy as StrategyContract } from '../../../generated/templates/Vault/Strategy';
@@ -375,4 +376,135 @@ export function updatedRewards(
       txHash,
     ]);
   }
+}
+
+export function updateMaxDebtPerHarvest(
+  vaultAddress: Address,
+  strategyAddress: Address,
+  maxDebtPerHarvest: BigInt,
+  transaction: Transaction
+): void {
+  let strategyId = buildId(strategyAddress);
+  let txHash = transaction.hash.toHexString();
+  log.info(
+    '[Strategy Mapping] Update MaxDebtPerHarvest for strategy {} tx {}',
+    [strategyId, txHash]
+  );
+
+  let vaultId = vaultAddress.toHexString();
+  let vault = Vault.load(vaultId);
+  if (!vault) {
+    log.critical(
+      '[Strategy Mapping] Vault entity does not exist: {} updateMaxDebtPerHarvest tx {}',
+      [vaultId, txHash]
+    );
+    return;
+  }
+
+  let strategy = Strategy.load(strategyId);
+  if (!strategy) {
+    log.critical(
+      '[Strategy Mapping] Strategy entity does not exist: {} updateMaxDebtPerHarvest tx {}',
+      [strategyId, txHash]
+    );
+    return;
+  }
+
+  if (strategy.vault != vaultId) {
+    log.critical(
+      '[Strategy Mapping] Strategy entity {} is not linked to this vault: {} tx: {}',
+      [strategyId, vaultId, txHash]
+    );
+    return;
+  }
+
+  strategy.maxDebtPerHarvest = maxDebtPerHarvest;
+  strategy.save();
+}
+
+export function updateMinDebtPerHarvest(
+  vaultAddress: Address,
+  strategyAddress: Address,
+  minDebtPerHarvest: BigInt,
+  transaction: Transaction
+): void {
+  let strategyId = buildId(strategyAddress);
+  let txHash = transaction.hash.toHexString();
+  log.info(
+    '[Strategy Mapping] Update minDebtPerHarvest for strategy {} tx {}',
+    [strategyId, txHash]
+  );
+
+  let vaultId = vaultAddress.toHexString();
+  let vault = Vault.load(vaultId);
+  if (!vault) {
+    log.critical(
+      '[Strategy Mapping] Vault entity does not exist: {} minDebtPerHarvest tx {}',
+      [vaultId, txHash]
+    );
+    return;
+  }
+
+  let strategy = Strategy.load(strategyId);
+  if (!strategy) {
+    log.critical(
+      '[Strategy Mapping] Strategy entity does not exist: {} minDebtPerHarvest tx {}',
+      [strategyId, txHash]
+    );
+    return;
+  }
+  if (strategy.vault != vaultId) {
+    log.critical(
+      '[Strategy Mapping] Strategy entity {} is not linked to this vault: {} tx: {}',
+      [strategyId, vaultId, txHash]
+    );
+    return;
+  }
+
+  strategy.minDebtPerHarvest = minDebtPerHarvest;
+  strategy.save();
+}
+
+export function updatePerformanceFee(
+  vaultAddress: Address,
+  strategyAddress: Address,
+  performanceFee: BigInt,
+  transaction: Transaction
+): void {
+  let strategyId = buildId(strategyAddress);
+  let txHash = transaction.hash.toHexString();
+  log.info('[Strategy Mapping] Update performanceFee for strategy {} tx {}', [
+    strategyId,
+    txHash,
+  ]);
+
+  let vaultId = vaultAddress.toHexString();
+  let vault = Vault.load(vaultId);
+  if (!vault) {
+    log.critical(
+      '[Strategy Mapping] Vault entity does not exist: {} performanceFee tx {}',
+      [vaultId, txHash]
+    );
+    return;
+  }
+
+  let strategy = Strategy.load(strategyId);
+  if (!strategy) {
+    log.critical(
+      '[Strategy Mapping] Strategy entity does not exist: {} performanceFee tx {}',
+      [strategyId, txHash]
+    );
+    return;
+  }
+
+  if (strategy.vault != vaultId) {
+    log.critical(
+      '[Strategy Mapping] Strategy entity {} is not linked to this vault: {} tx: {}',
+      [strategyId, vaultId, txHash]
+    );
+    return;
+  }
+
+  strategy.performanceFeeBps = performanceFee;
+  strategy.save();
 }

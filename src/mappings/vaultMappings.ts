@@ -163,13 +163,13 @@ export function handleStrategyReported(event: StrategyReportedEvent): void {
     event
   );
   let vaultContractAddress = event.address;
-  if (!strategyReport){
+  if (!strategyReport) {
     log.warning(
       '[Vault mappings] Strategy report NOT created. Handler is finishing. TxHash: {} - Strategy: {} - Vault: {}',
       [
         event.transaction.hash.toHexString(),
         event.params.strategy.toHexString(),
-        vaultContractAddress.toHexString()
+        vaultContractAddress.toHexString(),
       ]
     );
     return;
